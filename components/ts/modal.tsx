@@ -49,7 +49,7 @@ export function Modal({
               </Dialog.Close>
             )}
           </div>
-          <Dialog.Title className="text-[26px] leading-[1.2] font-extrabold text-ink-strong">{title}</Dialog.Title>
+          <Dialog.Title className="text-[26px] leading-[1.2] font-bold text-ink-strong">{title}</Dialog.Title>
           {children}
         </Dialog.Content>
       </Dialog.Portal>

@@ -31,15 +31,15 @@ function ReadingDots() {
 
 function ErrorCard({ icon, title, tag, children }: { icon: ReactNode; title: string; tag?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby="error-title" className="flex flex-col gap-4 rounded-lg border-2 border-b-4 border-hairline p-4 sm:p-5">
+    <section aria-labelledby="error-title" className="flex flex-col gap-4 rounded-lg border-2 border-hairline p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-md bg-field text-ink-strong [&_svg]:size-6">
           {icon}
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="error-title" className="flex flex-wrap items-center gap-2 text-xl font-extrabold text-ink-strong">
+          <h2 id="error-title" className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink-strong">
             {title}
-            {tag && <span className="rounded-sm border-2 border-hairline px-1.5 text-xs font-extrabold tracking-[0.6px] text-muted-foreground uppercase">{tag}</span>}
+            {tag && <span className="rounded-sm border-2 border-hairline px-1.5 text-xs font-bold tracking-[0.6px] text-muted-foreground uppercase">{tag}</span>}
           </h2>
         </div>
       </div>
@@ -129,27 +129,27 @@ export function NoteView({
           <ArrowLeft aria-hidden className="size-6" strokeWidth={2.4} />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="text-xl font-extrabold text-ink-strong lg:font-display lg:text-[40px] lg:leading-[1.1] lg:tracking-[-1px]">Your note</h1>
+          <h1 className="text-xl font-bold text-ink-strong lg:font-display lg:text-[40px] lg:leading-[1.1] lg:tracking-[-1px]">Your note</h1>
           <span className="text-sm text-muted-foreground">Typed {note.typedAt}</span>
         </div>
         {failed && <StatusChip status="couldnt_read" />}
       </header>
 
       {reading && (
-        <p role="status" className="flex items-center gap-3 rounded-md bg-sky-tint px-4 py-3.5 text-[17px] font-extrabold text-on-sky-tint">
+        <p role="status" className="flex items-center gap-3 rounded-md bg-sky-tint px-4 py-3.5 text-[17px] font-bold text-on-sky-tint">
           <Check aria-hidden className="size-5 shrink-0" strokeWidth={2.8} />
           Saved. Reading your notes…
           <ReadingDots />
         </p>
       )}
       {note.status === "processed" && (
-        <p role="status" className="flex items-center gap-3 rounded-md bg-sky-tint px-4 py-3.5 text-[17px] font-extrabold text-on-sky-tint">
+        <p role="status" className="flex items-center gap-3 rounded-md bg-sky-tint px-4 py-3.5 text-[17px] font-bold text-on-sky-tint">
           <Check aria-hidden className="size-5 shrink-0" strokeWidth={2.8} />
           {rows.length === 0 ? "Read — no students found in this note" : `Read — about ${rows.length === 1 ? "1 student" : `${rows.length} students`}`}
         </p>
       )}
       {failed && (
-        <p className="flex items-center gap-2 text-[17px] font-extrabold text-ocean">
+        <p className="flex items-center gap-2 text-[17px] font-bold text-ocean">
           <Check aria-hidden className="size-5" strokeWidth={2.8} />
           Your note is saved
         </p>
@@ -200,7 +200,7 @@ export function NoteView({
             <ErrorCard icon={<Laptop strokeWidth={2.2} />} title="The reading model isn't installed" tag={local ? "Laptop version only" : undefined}>
               <p className="text-base leading-normal">TuitionSetu is set to read notes with {readingModel}, but it isn&apos;t on this laptop. On the laptop, open {local ? "Terminal" : "a terminal"} and run:</p>
               <CopyCommand command={`ollama pull ${readingModel}`} />
-              <p className="flex items-center gap-2 rounded-md bg-sky-tint px-3.5 py-3 text-base font-extrabold text-on-sky-tint">
+              <p className="flex items-center gap-2 rounded-md bg-sky-tint px-3.5 py-3 text-base font-bold text-on-sky-tint">
                 <Clock aria-hidden className="size-5 shrink-0" strokeWidth={2.4} />
                 We&apos;ll read it as soon as it&apos;s installed
               </p>
@@ -210,7 +210,7 @@ export function NoteView({
           {note.errorCode === "provider_unreachable" && (
             <ErrorCard icon={<Laptop strokeWidth={2.2} />} title="The AI engine is off" tag={local ? "Laptop version only" : undefined}>
               <p className="text-base leading-normal">TuitionSetu&apos;s reader isn&apos;t running on the laptop right now — maybe it restarted or went to sleep.</p>
-              <p className="flex items-center gap-2 rounded-md bg-sky-tint px-3.5 py-3 text-base font-extrabold text-on-sky-tint">
+              <p className="flex items-center gap-2 rounded-md bg-sky-tint px-3.5 py-3 text-base font-bold text-on-sky-tint">
                 <Clock aria-hidden className="size-5 shrink-0" strokeWidth={2.4} />
                 We&apos;ll read it as soon as it&apos;s back
               </p>
@@ -237,26 +237,26 @@ export function NoteView({
       )}
 
       {note.status === "processed" && rows.length > 0 && (
-        <section aria-labelledby="students-title" className="flex flex-col rounded-lg border-2 border-b-4 border-hairline">
-          <h2 id="students-title" className="px-4 pt-3.5 pb-2 text-sm font-extrabold tracking-[0.8px] text-ink-strong uppercase">
+        <section aria-labelledby="students-title" className="flex flex-col rounded-lg border-2 border-hairline">
+          <h2 id="students-title" className="px-4 pt-3.5 pb-2 text-sm font-bold tracking-[0.8px] text-ink-strong uppercase">
             Students in this note
           </h2>
           <ul>
             {rows.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-hairline px-4 py-3">
                 <span className="flex min-w-0 flex-[1_1_180px] flex-col">
-                  <span className="text-[17px] font-extrabold text-ink-strong">{row.label}</span>
+                  <span className="text-[17px] font-bold text-ink-strong">{row.label}</span>
                   {row.summary && <span className="text-sm text-muted-foreground">{row.summary}</span>}
                 </span>
                 {row.state === "read" && (
-                  <span className="flex items-center gap-1 text-[15px] font-extrabold text-ocean">
+                  <span className="flex items-center gap-1 text-[15px] font-bold text-ocean">
                     <Check aria-hidden className="size-4" strokeWidth={2.8} />
                     Read
                   </span>
                 )}
                 {row.state === "auto" && (
                   <span className="flex items-center gap-2">
-                    <span className="rounded-sm border-2 border-hairline px-1.5 text-xs font-extrabold tracking-[0.6px] text-muted-foreground uppercase">Auto-matched</span>
+                    <span className="rounded-sm border-2 border-hairline px-1.5 text-xs font-bold tracking-[0.6px] text-muted-foreground uppercase">Auto-matched</span>
                     <Key variant="text" size="small" onClick={() => undo(row.id)} disabled={pending} aria-label={`Undo match of ${row.asWritten} to ${row.label}`}>
                       Undo
                     </Key>

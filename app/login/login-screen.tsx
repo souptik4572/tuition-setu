@@ -71,7 +71,7 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
   const message = (
     <div id="login-msg" aria-live="assertive" className="flex min-h-12 justify-center">
       {wrong && (
-        <p role="alert" className="flex max-w-82.5 animate-rise items-start gap-2 text-base leading-[1.45] font-extrabold text-on-danger-tint">
+        <p role="alert" className="flex max-w-82.5 animate-rise items-start gap-2 text-base leading-[1.45] font-bold text-on-danger-tint">
           <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={2.4} />
           <span>
             That {noun} didn&apos;t match. {triesLeft === 1 ? "1 try" : `${triesLeft} tries`} left before a 10-minute pause.
@@ -84,7 +84,7 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
             <Clock className="size-5.5" strokeWidth={2.4} />
           </span>
           <span className="flex flex-col gap-0.5 text-[15px] leading-[1.45]">
-            <strong className="text-[17px] font-extrabold">
+            <strong className="text-[17px] font-bold">
               Too many tries. Try again in <span className="tabular-nums">{clock(left)}</span>
             </strong>
             <span>The pause keeps guessers out. Your notes are safe.</span>
@@ -92,12 +92,12 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
         </div>
       )}
       {reopened && !wrong && (
-        <p role="status" className="animate-rise text-center text-base font-extrabold text-on-sky-tint">
+        <p role="status" className="animate-rise text-center text-base font-bold text-on-sky-tint">
           You can try your {noun} again now.
         </p>
       )}
       {unreachable && (
-        <p role="alert" className="flex max-w-82.5 items-start gap-2 text-base leading-[1.45] font-extrabold text-on-danger-tint">
+        <p role="alert" className="flex max-w-82.5 items-start gap-2 text-base leading-[1.45] font-bold text-on-danger-tint">
           <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={2.4} />
           <span>Couldn&apos;t reach TuitionSetu. Check that it&apos;s running on the laptop, then try again.</span>
         </p>
@@ -110,20 +110,20 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
       <header className="hidden border-b-2 border-hairline bg-surface lg:block">
         <div className="mx-auto flex min-h-17.5 max-w-274 items-center gap-2.5 px-4">
           <AppMark />
-          <span className="font-display text-2xl font-extrabold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
+          <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
         </div>
       </header>
       <main className="flex flex-1 justify-center px-4 pt-[max(60px,env(safe-area-inset-top))] pb-[max(34px,env(safe-area-inset-bottom))] lg:items-start lg:py-12">
         <section
           aria-labelledby="login-title"
-          className="flex w-full max-w-100 flex-col gap-5 lg:max-w-130 lg:gap-5.5 lg:rounded-lg lg:border-2 lg:border-b-4 lg:border-hairline lg:bg-surface lg:p-9"
+          className="flex w-full max-w-100 flex-col gap-5 lg:max-w-130 lg:gap-5.5 lg:rounded-lg lg:border-2 lg:border-hairline lg:bg-surface lg:p-9"
         >
           <div className="flex items-center justify-center gap-2.5 lg:hidden">
             <AppMark />
-            <span className="font-display text-2xl font-extrabold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
+            <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
           </div>
           <div className="flex flex-col items-center gap-1.5 text-center">
-            <h1 id="login-title" className="text-[28px] leading-[1.2] font-extrabold text-ink-strong lg:font-display lg:text-4xl lg:leading-[1.1] lg:tracking-[-0.9px]">
+            <h1 id="login-title" className="text-[28px] leading-[1.2] font-bold text-ink-strong lg:font-display lg:text-4xl lg:leading-[1.1] lg:tracking-[-0.9px]">
               Hello, {firstName}
             </h1>
             <label htmlFor="login-secret" className="text-[17px] leading-normal text-muted-foreground">
@@ -174,7 +174,7 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
                   onClick={() => setShow(!show)}
                   aria-pressed={show}
                   aria-label={show ? "Hide passphrase" : "Show passphrase"}
-                  className="absolute top-1 right-1 inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[15px] font-extrabold text-ocean"
+                  className="absolute top-1 right-1 inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[15px] font-bold text-ocean"
                 >
                   {show ? <EyeOff aria-hidden className="size-5" strokeWidth={2.4} /> : <Eye aria-hidden className="size-5" strokeWidth={2.4} />}
                   {show ? "Hide" : "Show"}
@@ -194,7 +194,7 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
                 onClick={() => setForgotOpen(!forgotOpen)}
                 aria-expanded={forgotOpen}
                 aria-controls="login-forgot"
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-center px-3 text-[15px] font-extrabold tracking-[0.8px] text-ocean uppercase"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-center px-3 text-[15px] font-bold text-ocean"
               >
                 Forgot {noun}?
                 <ChevronDown aria-hidden className={cn("size-5 transition-transform", forgotOpen && "rotate-180")} strokeWidth={2.6} />

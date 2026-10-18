@@ -15,7 +15,7 @@ import { saveNote } from "./actions";
 
 const chip = (on: boolean) =>
   cn(
-    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 px-3.5 text-base font-extrabold",
+    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 px-3.5 text-base font-bold",
     on ? "border-sky bg-sky-tint text-on-sky-tint" : "border-hairline bg-surface text-ink-strong",
   );
 
@@ -52,7 +52,7 @@ export function CaptureForm({ batches, today }: { batches: string[]; today: stri
         <Link href="/" aria-label="Close" className="flex size-12 shrink-0 items-center justify-center rounded-md text-ink-strong lg:hidden">
           <X aria-hidden className="size-6" strokeWidth={2.4} />
         </Link>
-        <h1 className="min-w-0 flex-1 text-center text-xl font-extrabold text-ink-strong lg:text-left lg:font-display lg:text-[40px] lg:leading-[1.1] lg:tracking-[-1px]">Type a note</h1>
+        <h1 className="min-w-0 flex-1 text-center text-xl font-bold text-ink-strong lg:text-left lg:font-display lg:text-[40px] lg:leading-[1.1] lg:tracking-[-1px]">Type a note</h1>
         <span aria-hidden className="size-12 shrink-0 lg:hidden" />
       </header>
 
@@ -62,7 +62,7 @@ export function CaptureForm({ batches, today }: { batches: string[]; today: stri
           e.preventDefault();
           if (text.trim()) save();
         }}
-        className="flex flex-1 flex-col gap-4 px-4 pb-[max(16px,env(safe-area-inset-bottom))] lg:rounded-lg lg:border-2 lg:border-b-4 lg:border-hairline lg:p-8"
+        className="flex flex-1 flex-col gap-4 px-4 pb-[max(16px,env(safe-area-inset-bottom))] lg:rounded-lg lg:border-2 lg:border-hairline lg:p-8"
       >
         <div role="group" aria-label="Date and batch" className="flex flex-wrap items-center gap-2.5">
           <button
@@ -132,7 +132,7 @@ export function CaptureForm({ batches, today }: { batches: string[]; today: stri
         {error && <Banner variant="flag">{error}</Banner>}
         {unreachable && (
           <section aria-labelledby="unreachable-title" role="alert" className="flex flex-col gap-3 rounded-lg border-2 border-caution-border bg-caution px-4 py-4 text-on-caution">
-            <h2 id="unreachable-title" className="flex items-center gap-2 text-lg font-extrabold">
+            <h2 id="unreachable-title" className="flex items-center gap-2 text-lg font-bold">
               <WifiOff aria-hidden className="size-5" strokeWidth={2.4} />
               Can&apos;t reach your laptop
             </h2>

@@ -5,37 +5,39 @@
 /* `dark:` follows <html data-theme>, which the head script sets from the saved choice or the OS (IMPL D-39). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Design tokens: Board 0 "Copybook Keys" (IMPL §6.1). */
+/* Design tokens: Board 0 "Copybook" (IMPL §6.1). The board's names map onto these:
+   peacock → sky, peacock-ink → ocean, peacock-tint → sky-tint, terracotta → orange,
+   terracotta-tint → orange-tint. */
 :root {
   --paper: #ffffff;
   --surface: #ffffff;
-  --field: #f7f7f7;
-  --hairline: #e5e5e5;
-  --field-border: #8a8a8a;
-  --ink: #3c3c3c;
-  --ink-strong: #4b4b4b;
-  --muted-foreground: #6b6b6b;
+  --field: #f7f4ef;
+  --hairline: #e7e1d9;
+  --field-border: #8c847c;
+  --ink: #2f2a26;
+  --ink-strong: #3a342f;
+  --muted-foreground: #69625b;
 
-  --sky: #1cb0f6;
-  --sky-lip: #1899d6;
-  --on-sky: #08325c;
-  --ocean: #0a6fa8;
+  --sky: #0f7391;
+  --sky-lip: #0a566d;
+  --on-sky: #ffffff;
+  --ocean: #0f6a86;
   --on-ocean: #ffffff;
-  --sky-tint: #ddf4ff;
-  --on-sky-tint: #0a5f91;
+  --sky-tint: #e3f1f4;
+  --on-sky-tint: #0b5268;
 
-  --orange: #ff9600;
-  --on-orange: #101010;
-  --highlight: #ffd199;
-  --on-highlight: #7a3e00;
-  --on-mark: #101010;
-  --orange-tint: #fff0d9;
+  --orange: #e26d3a;
+  --on-orange: #1c1815;
+  --highlight: #f9d3bf;
+  --on-highlight: #7a2e12;
+  --on-mark: #1c1815;
+  --orange-tint: #fcebe2;
 
-  --green: #58cc02;
-  --green-lip: #46a302;
-  --on-green: #101010;
-  --bubble: #d7ffb8;
-  --bubble-meta: #5a5a5a;
+  --green: #25d366;
+  --green-lip: #1da851;
+  --on-green: #1c1815;
+  --bubble: #dcf8c6;
+  --bubble-meta: #5c554f;
 
   --caution: #fff3c4;
   --on-caution: #5c4300;
@@ -45,9 +47,9 @@
   --on-danger: #ffffff;
   --danger-tint: #ffe4e4;
   --on-danger-tint: #8e1f1f;
-  --sent: #4b4b4b;
+  --sent: #3a342f;
   --on-sent: #ffffff;
-  --skip-border: #b5b5b5;
+  --skip-border: #bdb4a9;
 
   /* shadcn/ui variables, mapped onto the tokens so its primitives follow the palette */
   --background: var(--paper);
@@ -66,52 +68,52 @@
   --destructive: var(--danger);
   --border: var(--hairline);
   --input: var(--field-border);
-  --ring: var(--ocean);
+  --ring: var(--sky);
   --radius: 12px;
 }
 
 :root[data-theme="dark"] {
-  --paper: #141718;
-  --surface: #1e2224;
-  --field: #262b2e;
-  --hairline: #353b3e;
-  --field-border: #7a8388;
-  --ink: #ecedee;
-  --ink-strong: #f5f6f6;
-  --muted-foreground: #a3abaf;
+  --paper: #171513;
+  --surface: #201d1a;
+  --field: #2a2623;
+  --hairline: #3a3531;
+  --field-border: #8a8279;
+  --ink: #eeeae5;
+  --ink-strong: #f7f4f0;
+  --muted-foreground: #aba49c;
 
-  --sky: #49c0f8;
-  --sky-lip: #2a8fc4;
-  --on-sky: #0b2a3d;
-  --ocean: #7fd3fa;
-  --on-ocean: #0b2a3d;
-  --sky-tint: #13344a;
-  --on-sky-tint: #9edcfb;
+  --sky: #4db3cc;
+  --sky-lip: #2b8ba3;
+  --on-sky: #06222b;
+  --ocean: #86d0e0;
+  --on-ocean: #06222b;
+  --sky-tint: #123a44;
+  --on-sky-tint: #9ed3df;
 
-  --orange: #ffb54d;
-  --on-orange: #141718;
-  --highlight: #6b4210;
-  --on-highlight: #ffe6c4;
-  --on-mark: #ffe6c4;
-  --orange-tint: #3d2a10;
+  --orange: #f0956a;
+  --on-orange: #171513;
+  --highlight: #6b3018;
+  --on-highlight: #ffdccb;
+  --on-mark: #ffdccb;
+  --orange-tint: #3d2116;
 
-  --green: #58cc02;
-  --green-lip: #3f8f02;
-  --on-green: #141718;
-  --bubble: #24411a;
-  --bubble-meta: #a3abaf;
+  --green: #25d366;
+  --green-lip: #1da851;
+  --on-green: #171513;
+  --bubble: #0b4d3f;
+  --bubble-meta: #a9c9bc;
 
   --caution: #3a3010;
   --on-caution: #ffe08a;
   --caution-border: #8a7224;
   --danger: #ff8a80;
   --danger-lip: #c25e56;
-  --on-danger: #141718;
+  --on-danger: #171513;
   --danger-tint: #3d1a1a;
   --on-danger-tint: #ffb4ab;
-  --sent: #ecedee;
-  --on-sent: #141718;
-  --skip-border: #4a5156;
+  --sent: #eeeae5;
+  --on-sent: #171513;
+  --skip-border: #514a44;
 }
 
 @theme inline {
@@ -171,9 +173,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Nunito has no Bengali or Devanagari glyphs, so those fall through to the Baloo faces. */
-  --font-sans: var(--font-nunito), var(--font-baloo-da), var(--font-baloo), ui-rounded, system-ui, sans-serif;
-  --font-display: var(--font-baloo), var(--font-nunito), var(--font-baloo-da), sans-serif;
+  /* One family in three scripts: Anek Latin has no Bengali or Devanagari glyphs, so those fall through to its siblings. */
+  --font-sans: var(--font-anek-latin), var(--font-anek-bangla), var(--font-anek-devanagari), system-ui, sans-serif;
+  --font-display: var(--font-anek-latin), var(--font-anek-devanagari), var(--font-anek-bangla), sans-serif;
   --font-heading: var(--font-display);
 
   /* Three radii only: 8 inputs and chips, 12 small keys and rows, 16 cards, big keys and sheets. */
@@ -251,10 +253,10 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-weight: 600;
+    font-weight: 500;
   }
   :focus-visible {
-    outline: 3px solid var(--ocean);
+    outline: 3px solid var(--sky);
     outline-offset: 2px;
   }
 
@@ -262,14 +264,14 @@
      unattributed children inherit from their parent. */
   [lang|="en"] {
     font-family: var(--font-sans);
-    font-weight: 600;
+    font-weight: 500;
   }
   [lang|="bn"] {
-    font-family: var(--font-baloo-da), var(--font-nunito), sans-serif;
+    font-family: var(--font-anek-bangla), var(--font-anek-latin), sans-serif;
     font-weight: 500;
   }
   [lang|="hi"] {
-    font-family: var(--font-baloo), var(--font-nunito), sans-serif;
+    font-family: var(--font-anek-devanagari), var(--font-anek-latin), sans-serif;
     font-weight: 500;
   }
 

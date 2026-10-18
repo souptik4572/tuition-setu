@@ -24,7 +24,7 @@ export function ErrorSummary({ title, children, links, ref }: { title: string; c
     >
       <CircleAlert aria-hidden className="mt-px size-[22px] shrink-0" strokeWidth={2.4} />
       <span className="flex flex-col gap-0.5 text-base leading-[1.45]">
-        <strong className="font-extrabold">{title}</strong>
+        <strong className="font-bold">{title}</strong>
         <span>{children}</span>
         {links && links.length > 0 && (
           <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
@@ -36,7 +36,7 @@ export function ErrorSummary({ title, children, links, ref }: { title: string; c
                   e.preventDefault();
                   focusField(link.id);
                 }}
-                className="font-extrabold text-on-danger-tint underline"
+                className="font-bold text-on-danger-tint underline"
               >
                 {link.label}
               </a>

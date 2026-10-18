@@ -22,10 +22,10 @@ export function StudentFormPage({
         <Link href={cancelHref} aria-label={cancelLabel} className="flex size-12 shrink-0 items-center justify-center rounded-md text-ink-strong lg:hidden">
           <X aria-hidden className="size-6" strokeWidth={2.4} />
         </Link>
-        <h1 className="min-w-0 flex-1 text-center text-xl font-extrabold text-ink-strong lg:text-left lg:font-display lg:text-[40px] lg:leading-[1.1] lg:tracking-[-1px]">{title}</h1>
+        <h1 className="min-w-0 flex-1 text-center text-xl font-bold text-ink-strong lg:text-left lg:font-display lg:text-[40px] lg:leading-[1.1] lg:tracking-[-1px]">{title}</h1>
         <span aria-hidden className="size-12 shrink-0 lg:hidden" />
       </header>
-      <div className="px-4 pt-5 lg:rounded-lg lg:border-2 lg:border-b-4 lg:border-hairline lg:p-8">
+      <div className="px-4 pt-5 lg:rounded-lg lg:border-2 lg:border-hairline lg:p-8">
         <StudentForm
           {...form}
           intro

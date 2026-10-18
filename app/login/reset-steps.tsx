@@ -6,7 +6,7 @@ import type { Platform } from "@/lib/util/platform";
 export function ResetSteps({ platform, onLaptop, numbered }: { platform: Platform; onLaptop: boolean; numbered: boolean }) {
   const steps = [
     <>
-      {onLaptop ? "Open" : "On the laptop, open"} <strong className="font-extrabold">{platform.terminal.app}</strong>
+      {onLaptop ? "Open" : "On the laptop, open"} <strong className="font-bold">{platform.terminal.app}</strong>
       {platform.terminal.how}.
     </>,
     <span key="cmd" className="flex flex-col gap-2">
@@ -20,7 +20,7 @@ export function ResetSteps({ platform, onLaptop, numbered }: { platform: Platfor
       {steps.map((step, i) =>
         numbered ? (
           <li key={i} className="flex gap-3">
-            <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-field text-sm font-extrabold text-ink-strong">
+            <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-field text-sm font-bold text-ink-strong">
               {i + 1}
             </span>
             <span className="min-w-0 flex-1">{step}</span>

@@ -47,7 +47,7 @@ export function StatusChip({ status, className }: { status: Status; className?: 
     <span
       data-status={status}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-extrabold uppercase tracking-[0.6px] whitespace-nowrap",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold uppercase tracking-[0.6px] whitespace-nowrap",
         tone,
         className,
       )}

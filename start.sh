@@ -25,6 +25,26 @@ fi
 [ "$(env_value LISTEN_ON_LAN)" = "true" ] && LAN=1
 PORT=${PORT:-3000}
 
+# Packages: reinstalled when package-lock.json changed after the last install (a `git pull`). Checked
+# this way round because npm writes both files in the same second and macOS bash compares whole seconds.
+if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  echo "Installing packages…"
+  npm ci --no-audit --no-fund --loglevel=error
+fi
+
+# Rebuilt when the code or the packages changed after the last build: an old build points at packages
+# a reinstall removed ("Failed to load external module better-sqlite3-…"). The database migrates itself.
+if [ -n "$(find app components lib proxy.ts instrumentation.ts instrumentation-node.ts next.config.ts tsconfig.json package.json node_modules/.package-lock.json -newer .next/BUILD_ID -print -quit 2>/dev/null)" ]; then
+  echo "Building the latest version. This can take a minute…"
+  log=$(mktemp)
+  if ! npm run --silent build >"$log" 2>&1; then
+    cat "$log"
+    echo "The build failed (above), so TuitionSetu wasn't started."
+    exit 1
+  fi
+  rm -f "$log"
+fi
+
 # The AI engine: started here if it's installed but not running, so "open TuitionSetu" is all it takes (§4.3).
 OLLAMA_URL=$(env_value OLLAMA_HOST)
 OLLAMA_URL=${OLLAMA_URL:-http://127.0.0.1:11434}

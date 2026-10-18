@@ -1,5 +1,5 @@
-import { Baloo_2, Baloo_Da_2, Nunito } from "next/font/google";
+import { Anek_Bangla, Anek_Devanagari, Anek_Latin } from "next/font/google";
 
-export const nunito = Nunito({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-nunito" });
-export const baloo = Baloo_2({ subsets: ["latin", "devanagari"], weight: ["500", "700", "800"], variable: "--font-baloo" });
-export const balooDa = Baloo_Da_2({ subsets: ["bengali"], weight: ["500", "700"], variable: "--font-baloo-da" });
+export const anekLatin = Anek_Latin({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-anek-latin" });
+export const anekBangla = Anek_Bangla({ subsets: ["bengali"], weight: ["500", "700"], variable: "--font-anek-bangla" });
+export const anekDevanagari = Anek_Devanagari({ subsets: ["devanagari"], weight: ["500", "700"], variable: "--font-anek-devanagari" });

@@ -8,9 +8,9 @@ import { Banner } from "@/components/ts/banner";
 export type PhoneStatus = "phone" | "ready" | "laptop_only" | "no_wifi";
 type Platform = "iphone" | "android";
 
-const card = "flex flex-col gap-4 rounded-lg border-2 border-b-4 border-hairline p-5 lg:p-6";
+const card = "flex flex-col gap-4 rounded-lg border-2 border-hairline p-5 lg:p-6";
 const tabClass =
-  "inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-2 border-transparent px-4 text-base font-extrabold text-ink-strong data-[state=active]:border-hairline data-[state=active]:bg-surface data-[state=active]:text-ocean";
+  "inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-2 border-transparent px-4 text-base font-bold text-ink-strong data-[state=active]:border-hairline data-[state=active]:bg-surface data-[state=active]:text-ocean";
 const text = "text-base leading-normal";
 const muted = "text-[15px] leading-normal text-muted-foreground";
 
@@ -24,7 +24,7 @@ function Status({ status, address }: { status: PhoneStatus; address: string | nu
       <Banner variant="success" icon={Smartphone}>
         <span className="flex flex-col gap-0.5">
           <span>This phone is connected to TuitionSetu on your laptop.</span>
-          <span className="font-semibold">Add it to your home screen (step 5) so it opens like an app.</span>
+          <span className="font-medium">Add it to your home screen (step 5) so it opens like an app.</span>
         </span>
       </Banner>
     );
@@ -33,14 +33,14 @@ function Status({ status, address }: { status: PhoneStatus; address: string | nu
       <Banner variant="caution" icon={WifiOff}>
         <span className="flex flex-col gap-0.5">
           <span>This laptop isn&apos;t connected to a Wi-Fi network.</span>
-          <span className="font-semibold">Connect it to the same Wi-Fi as your phone, then open this page again.</span>
+          <span className="font-medium">Connect it to the same Wi-Fi as your phone, then open this page again.</span>
         </span>
       </Banner>
     );
   if (status === "laptop_only")
     return (
       <section aria-labelledby="status-title" className="flex flex-col gap-3 rounded-lg border-2 border-caution-border bg-caution p-5 text-on-caution">
-        <h2 id="status-title" className="flex items-center gap-2.5 text-lg font-extrabold">
+        <h2 id="status-title" className="flex items-center gap-2.5 text-lg font-bold">
           <WifiOff aria-hidden className="size-[22px] shrink-0" strokeWidth={2.4} />
           Phones can&apos;t open it yet
         </h2>
@@ -49,14 +49,14 @@ function Status({ status, address }: { status: PhoneStatus; address: string | nu
         </p>
         {address && (
           <p className={text}>
-            Your phone will then open <strong className="font-extrabold">{address}</strong>
+            Your phone will then open <strong className="font-bold">{address}</strong>
           </p>
         )}
       </section>
     );
   return (
     <section aria-labelledby="status-title" className="flex flex-col gap-2 rounded-lg bg-sky-tint p-5 text-on-sky-tint lg:p-6">
-      <h2 id="status-title" className="flex items-center gap-2.5 text-[15px] font-extrabold tracking-[0.6px] uppercase">
+      <h2 id="status-title" className="flex items-center gap-2.5 text-[15px] font-bold tracking-[0.6px] uppercase">
         <Wifi aria-hidden className="size-5 shrink-0" strokeWidth={2.4} />
         Ready · on your phone, open
       </h2>
@@ -174,7 +174,7 @@ export function PhoneGuide({ status, address, platform }: { status: PhoneStatus;
   return (
     <div className="mx-auto flex w-full max-w-190 flex-col gap-6 px-4 pt-6 pb-4 lg:px-6 lg:pt-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-[28px] leading-[1.2] font-extrabold text-ink-strong lg:font-display lg:text-5xl lg:leading-[1.1] lg:tracking-[-1.2px]">Use it on your phone</h1>
+        <h1 className="text-[28px] leading-[1.2] font-bold text-ink-strong lg:font-display lg:text-5xl lg:leading-[1.1] lg:tracking-[-1.2px]">Use it on your phone</h1>
         <p className="text-[17px] leading-normal text-muted-foreground">Your phone opens TuitionSetu from this laptop over your Wi-Fi. Nothing goes through the internet.</p>
       </header>
 
@@ -182,7 +182,7 @@ export function PhoneGuide({ status, address, platform }: { status: PhoneStatus;
 
       <Tabs.Root defaultValue={platform} className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="text-sm font-extrabold tracking-[0.6px] text-muted-foreground uppercase">Your phone</span>
+          <span className="text-sm font-bold tracking-[0.6px] text-muted-foreground uppercase">Your phone</span>
           <Tabs.List aria-label="Your phone" className="flex min-w-[240px] flex-1 gap-1 rounded-md bg-field p-1">
             <Tabs.Trigger value="iphone" className={tabClass}>
               iPhone
@@ -197,11 +197,11 @@ export function PhoneGuide({ status, address, platform }: { status: PhoneStatus;
             <ol className={card}>
               {list.map((step, i) => (
                 <li key={step.title} className="flex gap-4 border-t-2 border-hairline pt-4 first:border-t-0 first:pt-0">
-                  <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-md bg-sky-tint text-base font-extrabold text-ocean">
+                  <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-md bg-sky-tint text-base font-bold text-ocean">
                     {i + 1}
                   </span>
                   <div className="flex min-w-0 flex-col gap-2">
-                    <h2 className="pt-1 text-lg font-extrabold text-ink-strong">{step.title}</h2>
+                    <h2 className="pt-1 text-lg font-bold text-ink-strong">{step.title}</h2>
                     {step.body(p)}
                   </div>
                 </li>
@@ -212,13 +212,13 @@ export function PhoneGuide({ status, address, platform }: { status: PhoneStatus;
       </Tabs.Root>
 
       <section aria-labelledby="problems-title" className={card}>
-        <h2 id="problems-title" className="text-xl font-extrabold text-ink-strong">
+        <h2 id="problems-title" className="text-xl font-bold text-ink-strong">
           If it doesn&apos;t open
         </h2>
         <ul className="flex flex-col gap-4">
           {problems.map((item) => (
             <li key={item.title} className="flex flex-col gap-1">
-              <h3 className="text-base font-extrabold text-ink-strong">{item.title}</h3>
+              <h3 className="text-base font-bold text-ink-strong">{item.title}</h3>
               <p className={muted}>{item.body}</p>
             </li>
           ))}

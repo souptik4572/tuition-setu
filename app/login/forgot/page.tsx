@@ -28,7 +28,7 @@ export default async function ForgotPage() {
         <KeyRound className="size-8" strokeWidth={2.2} />
       </span>
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-[32px] leading-[1.1] font-extrabold tracking-[-0.8px] text-ink-strong">Reset your {noun} on the laptop</h1>
+        <h1 className="font-display text-[32px] leading-[1.1] font-bold tracking-[-0.8px] text-ink-strong">Reset your {noun} on the laptop</h1>
         <p className="text-[17px] leading-normal text-muted-foreground">
           To keep your students&apos; details safe, the {noun} can only be changed on the laptop where TuitionSetu runs. This works even during a 10-minute pause.
         </p>
@@ -37,7 +37,7 @@ export default async function ForgotPage() {
       <div role="note" className="flex gap-3 rounded-md border-2 border-caution-border bg-caution p-3.5 text-on-caution">
         <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={2.4} />
         <span className="flex flex-col gap-0.5 text-[15px] leading-[1.45]">
-          <strong className="font-extrabold">Every device will be signed out</strong>
+          <strong className="font-bold">Every device will be signed out</strong>
           <span>Sign in again with the new {noun}.</span>
         </span>
       </div>

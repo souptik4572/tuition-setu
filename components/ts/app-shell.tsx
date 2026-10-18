@@ -29,7 +29,7 @@ export function AppShell({ children, aiName, userName, phoneNav = true }: { chil
       {hosted && env.PREVIEW_INSTANCE && (
         <div
           role="note"
-          className="border-b-2 border-caution-border bg-caution px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 text-center text-sm font-extrabold text-on-caution"
+          className="border-b-2 border-caution-border bg-caution px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 text-center text-sm font-bold text-on-caution"
         >
           {PREVIEW_TEXT}
         </div>
@@ -38,7 +38,7 @@ export function AppShell({ children, aiName, userName, phoneNav = true }: { chil
         <div className="mx-auto flex min-h-17.5 max-w-332 flex-wrap items-center gap-x-6 gap-y-3 px-6 py-3">
           <div className="flex items-center gap-2.5">
             <AppMark />
-            <span className="font-display text-2xl font-extrabold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
+            <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
           </div>
           <DesktopNav />
           <div className="flex items-center gap-3">
@@ -48,7 +48,7 @@ export function AppShell({ children, aiName, userName, phoneNav = true }: { chil
               <span
                 role="img"
                 aria-label={userName}
-                className="flex size-10 items-center justify-center rounded-md bg-sent text-[15px] font-extrabold text-on-sent"
+                className="flex size-10 items-center justify-center rounded-md bg-sent text-[15px] font-bold text-on-sent"
               >
                 {initials(userName)}
               </span>

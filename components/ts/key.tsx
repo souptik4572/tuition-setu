@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "whatsapp" | "text" | "danger";
 type Size = "big" | "default" | "small" | "icon";
 
-// Depth is a lip, never a blur: pressing drops the key by the lip height and the lip disappears.
+// Depth is a thin lip, never a blur: pressing sinks the key 2px and the lip disappears.
 const variants: Record<Variant, string> = {
-  primary: "bg-sky text-on-sky shadow-[0_4px_0_0_var(--sky-lip)] active:translate-y-1",
+  primary: "bg-sky text-on-sky shadow-[0_2px_0_0_var(--sky-lip)] active:translate-y-0.5",
   secondary:
-    "border-2 border-hairline bg-surface text-ocean shadow-[0_2px_0_0_var(--hairline)] active:translate-y-0.5",
-  whatsapp: "bg-green text-on-green shadow-[0_4px_0_0_var(--green-lip)] active:translate-y-1",
+    "border-2 border-hairline bg-surface text-ocean shadow-[0_1px_0_0_var(--hairline)] active:translate-y-0.5",
+  whatsapp: "bg-green text-on-green shadow-[0_2px_0_0_var(--green-lip)] active:translate-y-0.5",
   text: "bg-transparent px-1 text-ocean",
-  danger: "bg-danger text-on-danger shadow-[0_4px_0_0_var(--danger-lip)] active:translate-y-1",
+  danger: "bg-danger text-on-danger shadow-[0_2px_0_0_var(--danger-lip)] active:translate-y-0.5",
 };
 
 const sizes: Record<Size, string> = {
@@ -23,7 +23,7 @@ const sizes: Record<Size, string> = {
 };
 
 const base =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 text-[15px] font-extrabold uppercase tracking-[0.8px] whitespace-nowrap no-underline transition-[transform,box-shadow] duration-[90ms] ease-out select-none active:shadow-none [&_svg]:size-5 [&_svg]:shrink-0";
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 text-[15px] font-bold whitespace-nowrap no-underline transition-[transform,box-shadow] duration-[90ms] ease-out select-none active:shadow-none [&_svg]:size-5 [&_svg]:shrink-0";
 
 const disabledStyle = "cursor-not-allowed border-0 bg-hairline text-muted-foreground shadow-none active:translate-y-0";
 

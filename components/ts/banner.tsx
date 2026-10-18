@@ -27,7 +27,7 @@ export function Banner({
   const { icon: DefaultIcon, className: tone } = variants[variant];
   const Icon = icon ?? DefaultIcon;
   return (
-    <div role="status" className={cn("flex items-center gap-3 rounded-md px-4 py-3.5 text-base font-extrabold", tone, className)}>
+    <div role="status" className={cn("flex items-center gap-3 rounded-md px-4 py-3.5 text-base font-bold", tone, className)}>
       <Icon aria-hidden className="size-[22px] shrink-0" strokeWidth={2.4} />
       <div className="min-w-0 flex-1">{children}</div>
       {action}

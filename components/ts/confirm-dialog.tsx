@@ -77,7 +77,7 @@ export function ConfirmDialog({
             aria-describedby="confirm-hint"
             className={inputClass()}
           />
-          <span id="confirm-hint" role="status" className={ready ? "text-sm font-extrabold text-on-sky-tint" : "text-sm text-muted-foreground"}>
+          <span id="confirm-hint" role="status" className={ready ? "text-sm font-bold text-on-sky-tint" : "text-sm text-muted-foreground"}>
             {hint}
           </span>
         </div>

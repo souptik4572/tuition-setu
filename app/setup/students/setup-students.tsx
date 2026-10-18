@@ -10,7 +10,7 @@ import { LANGUAGE_LABEL, type Language } from "@/lib/schemas/common";
 import { formatPhone } from "@/lib/util/phone";
 import { cn } from "@/lib/utils";
 
-const title = "font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-extrabold tracking-[-1px] text-ink-strong";
+const title = "font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-bold tracking-[-1px] text-ink-strong";
 
 /**
  * B5: add students one at a time with the running list above the form (G3-Growing), or skip
@@ -48,7 +48,7 @@ export function SetupStudents({
             <span aria-hidden className="flex size-[72px] items-center justify-center rounded-lg bg-sky-tint text-ocean">
               <Users className="size-9" strokeWidth={2.2} />
             </span>
-            <h2 className="text-[22px] font-extrabold text-ink-strong">No students yet</h2>
+            <h2 className="text-[22px] font-bold text-ink-strong">No students yet</h2>
             <p className="max-w-[400px] text-base leading-normal text-muted-foreground">Start with one — it takes about a minute. You can add more any time from Students.</p>
             <Key className="mt-2" onClick={() => setForm("add")}>
               <Plus aria-hidden strokeWidth={2.6} />
@@ -65,7 +65,7 @@ export function SetupStudents({
           </div>
         </section>
         <SetupAside label="Have these handy">
-          <h2 className="text-xl font-extrabold text-ink-strong">Have these handy</h2>
+          <h2 className="text-xl font-bold text-ink-strong">Have these handy</h2>
           <ul className="flex flex-col gap-3 text-base leading-normal">
             {["Each child's full name and class", "The parent's WhatsApp number", "The language the parent reads most easily"].map((line) => (
               <li key={line} className="flex gap-2.5">
@@ -86,13 +86,13 @@ export function SetupStudents({
           Add your students
         </h1>
         <p className="text-[17px] leading-normal text-muted-foreground">
-          Fields marked <span className="font-extrabold text-danger">*</span> are needed for updates. Everything else can wait.
+          Fields marked <span className="font-bold text-danger">*</span> are needed for updates. Everything else can wait.
         </p>
       </div>
 
       {students.length > 0 && (
         <div className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2.5 text-[15px] font-extrabold tracking-[0.8px] text-ink-strong uppercase">
+          <h2 className="flex items-center gap-2.5 text-[15px] font-bold tracking-[0.8px] text-ink-strong uppercase">
             Added so far
             <span className="inline-flex h-7 items-center gap-1 rounded-sm bg-sky-tint px-2 text-[13px] text-on-sky-tint">
               <Check aria-hidden className="size-3.5" strokeWidth={3} />
@@ -102,21 +102,21 @@ export function SetupStudents({
           <ul className="flex flex-col rounded-lg border-2 border-hairline">
             {students.map((s, i) => (
               <li key={s.id} className={cn("flex items-center gap-3.5 px-4 py-3", i > 0 && "border-t-2 border-hairline", s.id === form && "bg-sky-tint")}>
-                <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-md bg-sky-tint text-lg font-extrabold text-ocean">
+                <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-md bg-sky-tint text-lg font-bold text-ocean">
                   {s.fullName.trim()[0]?.toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-[17px] font-extrabold text-ink-strong">{s.fullName}</span>
+                    <span className="text-[17px] font-bold text-ink-strong">{s.fullName}</span>
                     {s.id === justAdded && (
-                      <span className="rounded-sm border-2 border-sky px-1.5 text-xs font-extrabold tracking-[0.6px] text-ocean uppercase">Just added</span>
+                      <span className="rounded-sm border-2 border-sky px-1.5 text-xs font-bold tracking-[0.6px] text-ocean uppercase">Just added</span>
                     )}
                   </span>
                   <span className="text-[15px] text-muted-foreground">
                     Class {s.classGrade} · {s.batch ?? "No batch yet"} · {formatPhone(s.parentPhone)}
                   </span>
                 </span>
-                <span lang={s.parentLanguage} className="hidden h-8 shrink-0 items-center rounded-sm border-2 border-hairline px-2.5 text-[15px] font-extrabold text-ink-strong sm:inline-flex">
+                <span lang={s.parentLanguage} className="hidden h-8 shrink-0 items-center rounded-sm border-2 border-hairline px-2.5 text-[15px] font-bold text-ink-strong sm:inline-flex">
                   {LANGUAGE_LABEL[s.parentLanguage]}
                 </span>
                 <button
@@ -143,7 +143,7 @@ export function SetupStudents({
           <StudentForm
             key={form}
             student={editing}
-            heading={<h2 className="text-xl font-extrabold text-ink-strong">{editing ? `Edit ${editing.fullName}` : `Student ${students.length + 1}`}</h2>}
+            heading={<h2 className="text-xl font-bold text-ink-strong">{editing ? `Edit ${editing.fullName}` : `Student ${students.length + 1}`}</h2>}
             batches={[...new Set(students.map((s) => s.batch).filter((b): b is string => !!b))]}
             subjects={subjects}
             others={students.filter((s) => s.id !== editing?.id)}

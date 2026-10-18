@@ -17,9 +17,9 @@ export default async function CurrentCyclePage() {
   return (
     <AppShell {...shell}>
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pt-8 lg:px-6">
-        <h1 className="font-display text-[40px] leading-[1.1] font-extrabold tracking-[-1px] text-ink-strong">Review this week</h1>
+        <h1 className="font-display text-[40px] leading-[1.1] font-bold tracking-[-1px] text-ink-strong">Review this week</h1>
         <section className="flex flex-col items-center gap-3 rounded-lg bg-field px-6 py-10 text-center">
-          <h2 className="text-[22px] font-extrabold text-ink-strong">No notes yet this week</h2>
+          <h2 className="text-[22px] font-bold text-ink-strong">No notes yet this week</h2>
           <p className="max-w-[420px] text-base leading-normal text-muted-foreground">Your first note starts this week&apos;s review. Start with whatever you have.</p>
           <KeyLink href="/capture" className="mt-2">
             Type a note

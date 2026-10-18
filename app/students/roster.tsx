@@ -19,10 +19,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export const nicknameLine = (nicknames: string[]) => `also ${nicknames.map((n) => `‘${n}’`).join(", ")}`;
 
-const tile = "flex size-11 shrink-0 items-center justify-center rounded-md bg-sky-tint text-lg font-extrabold text-ocean";
+const tile = "flex size-11 shrink-0 items-center justify-center rounded-md bg-sky-tint text-lg font-bold text-ocean";
 
 const tabClass =
-  "inline-flex h-11 cursor-pointer items-center rounded-[10px] border-2 border-transparent px-4 text-base font-extrabold text-ink-strong data-[state=active]:border-hairline data-[state=active]:bg-surface data-[state=active]:text-ocean";
+  "inline-flex h-11 cursor-pointer items-center rounded-[10px] border-2 border-transparent px-4 text-base font-bold text-ink-strong data-[state=active]:border-hairline data-[state=active]:bg-surface data-[state=active]:text-ocean";
 
 function matches(row: { fullName: string; nicknames?: string[] }, query: string) {
   const q = normalizeName(query);
@@ -83,7 +83,7 @@ export function Roster({
     <div className="mx-auto flex w-full max-w-332 flex-col gap-6 px-4 pt-6 lg:px-6 lg:pt-8">
       <header className={cn("flex flex-wrap items-start justify-between gap-4", panel && "hidden lg:flex")}>
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-[40px] leading-[1.1] font-extrabold tracking-[-1px] text-ink-strong lg:text-5xl lg:tracking-[-1.2px]">Students</h1>
+          <h1 className="font-display text-[40px] leading-[1.1] font-bold tracking-[-1px] text-ink-strong lg:text-5xl lg:tracking-[-1.2px]">Students</h1>
           {active.length > 0 && (
             <p className="hidden text-[17px] text-muted-foreground lg:block">
               {plural(active.length, "student", "students")}
@@ -142,7 +142,7 @@ export function Roster({
                 <span aria-hidden className="flex size-18 items-center justify-center rounded-lg bg-sky-tint text-ocean">
                   <Users className="size-9" strokeWidth={2.2} />
                 </span>
-                <h2 id="roster-empty" className="text-[22px] font-extrabold text-ink-strong">
+                <h2 id="roster-empty" className="text-[22px] font-bold text-ink-strong">
                   No students yet
                 </h2>
                 <p className="max-w-100 text-base leading-normal text-muted-foreground">Add the children you teach. Their names stay on your machine.</p>
@@ -157,9 +157,9 @@ export function Roster({
               noMatch
             ) : (
               <>
-                <div className="hidden overflow-hidden rounded-lg border-2 border-b-4 border-hairline lg:block">
+                <div className="hidden overflow-hidden rounded-lg border-2 border-hairline lg:block">
                   <table className="w-full border-collapse text-left">
-                    <thead className="bg-field text-sm font-extrabold tracking-[0.6px] text-muted-foreground uppercase">
+                    <thead className="bg-field text-sm font-bold tracking-[0.6px] text-muted-foreground uppercase">
                       <tr>
                         {["Name", "Class", "Batch", "Messages in", "This week"].map((h) => (
                           <th key={h} scope="col" className="px-4 py-3.5">
@@ -178,7 +178,7 @@ export function Roster({
                               <Link
                                 href={`/students/${s.id}`}
                                 aria-current={selected ? "page" : undefined}
-                                className={cn("text-[17px] font-extrabold no-underline after:absolute after:inset-0", selected ? "text-ocean" : "text-ink-strong")}
+                                className={cn("text-[17px] font-bold no-underline after:absolute after:inset-0", selected ? "text-ocean" : "text-ink-strong")}
                               >
                                 {s.fullName}
                               </Link>
@@ -205,7 +205,7 @@ export function Roster({
                           {s.fullName.trim()[0]?.toUpperCase()}
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="text-[17px] font-extrabold text-ink-strong">{s.fullName}</span>
+                          <span className="text-[17px] font-bold text-ink-strong">{s.fullName}</span>
                           <span className="text-[15px] text-muted-foreground">
                             Class {s.classGrade}
                             {s.batch && ` · ${s.batch}`}
@@ -229,11 +229,11 @@ export function Roster({
               <ul className="flex flex-col gap-2.5">
                 {shownArchived.map((s) => (
                   <li key={s.id} className={cn("flex flex-wrap items-center gap-3.5 rounded-lg border-2 border-hairline px-4 py-3", s.id === selectedId ? "bg-sky-tint" : "bg-surface")}>
-                    <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-md border-2 border-hairline text-lg font-extrabold text-muted-foreground">
+                    <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-md border-2 border-hairline text-lg font-bold text-muted-foreground">
                       {s.fullName.trim()[0]?.toUpperCase()}
                     </span>
                     <span className="flex min-w-0 flex-[1_1_160px] flex-col">
-                      <Link href={`/students/${s.id}`} aria-current={s.id === selectedId ? "page" : undefined} className="text-[17px] font-extrabold text-ink-strong no-underline">
+                      <Link href={`/students/${s.id}`} aria-current={s.id === selectedId ? "page" : undefined} className="text-[17px] font-bold text-ink-strong no-underline">
                         {s.fullName}
                       </Link>
                       <span className="text-[15px] text-muted-foreground">

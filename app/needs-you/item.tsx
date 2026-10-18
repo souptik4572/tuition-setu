@@ -65,7 +65,7 @@ function StudentPicker({ students, value, onChange }: { students: StudentOption[
             <RadioGroup.Item key={s.id} value={s.id} className={radioCard(value === s.id)}>
               {dot(value === s.id)}
               <span className="flex min-w-0 flex-col">
-                <span className="text-base font-extrabold text-ink-strong">{s.fullName}</span>
+                <span className="text-base font-bold text-ink-strong">{s.fullName}</span>
                 <span className="text-sm text-muted-foreground">{s.meta}</span>
               </span>
             </RadioGroup.Item>
@@ -82,7 +82,7 @@ function Remember({ name, student, on, onChange }: { name: string; student?: Stu
   return (
     <div className="flex items-center justify-between gap-3 rounded-md border-2 border-hairline px-4 py-3">
       <span className="flex flex-col">
-        <span id="remember-label" className="text-base font-extrabold text-ink-strong">
+        <span id="remember-label" className="text-base font-bold text-ink-strong">
           Remember this nickname
         </span>
         <span id="remember-help" className="text-sm text-muted-foreground">
@@ -96,8 +96,8 @@ function Remember({ name, student, on, onChange }: { name: string; student?: Stu
         aria-describedby="remember-help"
         className="group flex h-11 w-16 shrink-0 cursor-pointer items-center"
       >
-        <span aria-hidden className="relative block h-8 w-14 rounded-2xl bg-skip-border transition-colors duration-150 group-aria-checked:bg-sky">
-          <Switch.Thumb className="absolute top-1 left-1 block size-6 rounded-full bg-surface shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-[left] duration-150 data-[state=checked]:left-7" />
+        <span aria-hidden className="relative block h-8 w-14 rounded-sm bg-skip-border transition-colors duration-150 group-aria-checked:bg-sky">
+          <Switch.Thumb className="absolute top-1 left-1 block size-6 rounded-[6px] bg-surface transition-[left] duration-150 data-[state=checked]:left-7" />
         </span>
       </Switch.Root>
     </div>
@@ -126,7 +126,7 @@ function NewStudentForm({ item, others, defaultLanguage, pending, onSubmit, onCa
       className="flex flex-col gap-4 rounded-lg border-2 border-sky p-4"
     >
       <div className="flex flex-col gap-0.5">
-        <h3 id="new-student-title" className="text-xl font-extrabold text-ink-strong">
+        <h3 id="new-student-title" className="text-xl font-bold text-ink-strong">
           New student
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -235,7 +235,7 @@ export function ItemDetail({
   const header = (
     <div className="flex items-start gap-3">
       <ItemIcon type={item.type} className="size-11" />
-      <h2 id="item-title" className="pt-1.5 text-2xl leading-tight font-extrabold text-ink-strong">
+      <h2 id="item-title" className="pt-1.5 text-2xl leading-tight font-bold text-ink-strong">
         {item.title}
       </h2>
     </div>
@@ -243,7 +243,7 @@ export function ItemDetail({
 
   const ignoreConfirm = (
     <div role="alertdialog" aria-labelledby="ignore-title" aria-describedby="ignore-text" className="flex flex-col gap-3 rounded-lg border-2 border-hairline bg-field p-4">
-      <h3 id="ignore-title" className="text-lg font-extrabold text-ink-strong">
+      <h3 id="ignore-title" className="text-lg font-bold text-ink-strong">
         Ignore this line?
       </h3>
       <p id="ignore-text" className="text-base leading-normal">
@@ -300,16 +300,16 @@ export function ItemDetail({
                 <RadioGroup.Item key={c.id} value={c.id} className={radioCard(!someoneElse && picked === c.id)}>
                   {dot(!someoneElse && picked === c.id)}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[17px] font-extrabold text-ink-strong">{c.fullName}</span>
+                    <span className="text-[17px] font-bold text-ink-strong">{c.fullName}</span>
                     <span className="text-sm text-muted-foreground">{c.meta}</span>
                   </span>
-                  {i === 0 && <span className="rounded-sm border-2 border-sky px-1.5 text-xs font-extrabold tracking-[0.6px] text-ocean uppercase">Suggested</span>}
+                  {i === 0 && <span className="rounded-sm border-2 border-sky px-1.5 text-xs font-bold tracking-[0.6px] text-ocean uppercase">Suggested</span>}
                 </RadioGroup.Item>
               ))}
               <RadioGroup.Item value="other" className={radioCard(someoneElse)}>
                 {dot(someoneElse)}
                 <span className="flex flex-col">
-                  <span className="text-[17px] font-extrabold text-ink-strong">Someone else</span>
+                  <span className="text-[17px] font-bold text-ink-strong">Someone else</span>
                   <span className="text-sm text-muted-foreground">Choose from your students</span>
                 </span>
               </RadioGroup.Item>
@@ -398,7 +398,7 @@ export function ItemDetail({
             Total marks for this test
           </label>
           <div className="flex items-center gap-3">
-            <span className="text-[28px] font-extrabold text-ink-strong">{item.score.scored}</span>
+            <span className="text-[28px] font-bold text-ink-strong">{item.score.scored}</span>
             <span className="text-base text-muted-foreground">out of</span>
             <input id="total" inputMode="decimal" autoFocus placeholder="e.g. 20" value={total} onChange={(e) => setTotal(e.target.value.replace(/[^\d.]/g, ""))} aria-invalid={bad} aria-describedby={bad ? "total-error" : undefined} className={cn(inputClass(bad), "w-[140px]")} />
           </div>
@@ -492,7 +492,7 @@ export function ItemDetail({
   }
 
   return (
-    <section aria-labelledby="item-title" className="flex min-w-0 flex-col gap-4 rounded-lg border-2 border-b-4 border-hairline p-4 sm:p-6">
+    <section aria-labelledby="item-title" className="flex min-w-0 flex-col gap-4 rounded-lg border-2 border-hairline p-4 sm:p-6">
       {header}
       {body}
       {error && <Banner variant="flag">{error}</Banner>}

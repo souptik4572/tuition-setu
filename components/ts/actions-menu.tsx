@@ -18,7 +18,7 @@ export function ActionsMenu({ label, items, note }: { label: string; items: Menu
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         aria-label={label}
-        className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 border-hairline bg-surface text-[15px] font-extrabold tracking-[0.8px] text-ink-strong uppercase shadow-[0_2px_0_0_var(--hairline)] data-[state=open]:border-field-border lg:w-auto lg:px-3.5 lg:text-ocean"
+        className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 border-hairline bg-surface text-[15px] font-bold text-ink-strong shadow-[0_1px_0_0_var(--hairline)] data-[state=open]:border-field-border lg:w-auto lg:px-3.5 lg:text-ocean"
       >
         <MoreVertical aria-hidden className="size-6 lg:hidden" strokeWidth={2.4} />
         <span aria-hidden className="hidden lg:inline">
@@ -30,7 +30,7 @@ export function ActionsMenu({ label, items, note }: { label: string; items: Menu
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-50 flex w-[min(270px,calc(100vw-32px))] animate-rise flex-col rounded-lg border-2 border-b-4 border-hairline bg-surface p-2"
+          className="z-50 flex w-[min(270px,calc(100vw-32px))] animate-rise flex-col rounded-lg border-2 border-hairline bg-surface p-2"
         >
           {items.map((item, i) => (
             <Fragment key={item.title}>
@@ -41,7 +41,7 @@ export function ActionsMenu({ label, items, note }: { label: string; items: Menu
               >
                 <item.icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", item.danger ? "text-danger" : "text-ink-strong")} strokeWidth={2.4} />
                 <span className="flex flex-col">
-                  <span className={cn("text-[17px] font-extrabold", item.danger ? "text-danger" : "text-ink-strong")}>{item.title}</span>
+                  <span className={cn("text-[17px] font-bold", item.danger ? "text-danger" : "text-ink-strong")}>{item.title}</span>
                   {item.helper && <span className={cn("text-sm", item.danger ? "text-danger" : "text-muted-foreground")}>{item.helper}</span>}
                 </span>
               </DropdownMenu.Item>

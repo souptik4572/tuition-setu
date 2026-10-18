@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeSync } from "@/components/ts/theme-toggle";
 import { THEME_SCRIPT } from "@/lib/client/theme";
-import { baloo, balooDa, nunito } from "./fonts";
+import { anekBangla, anekDevanagari, anekLatin } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: THEME_SCRIPT sets data-theme on <html> before React hydrates.
-    <html lang="en" className={`${nunito.variable} ${baloo.variable} ${balooDa.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${anekLatin.variable} ${anekBangla.variable} ${anekDevanagari.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

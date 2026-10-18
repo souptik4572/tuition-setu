@@ -14,7 +14,7 @@ export function SetupFrame({ step, children }: { step?: number; children: ReactN
         <div className="mx-auto flex min-h-[70px] max-w-[1096px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4">
           <div className="flex items-center gap-2.5">
             <AppMark />
-            <span className="font-display text-2xl font-extrabold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
+            <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
           </div>
           {step && (
             <span className="text-[15px] text-muted-foreground">
@@ -45,9 +45,9 @@ function SetupSteps({ current }: { current: number }) {
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-sm text-[15px] font-extrabold",
+                    "flex size-8 items-center justify-center rounded-sm text-[15px] font-bold",
                     state === "done" && "bg-sky-tint text-on-sky-tint",
-                    state === "current" && "bg-sky text-on-sky shadow-[0_3px_0_0_var(--sky-lip)]",
+                    state === "current" && "bg-sky text-on-sky shadow-[0_2px_0_0_var(--sky-lip)]",
                     state === "next" && "border-2 border-hairline text-muted-foreground",
                   )}
                 >
@@ -55,7 +55,7 @@ function SetupSteps({ current }: { current: number }) {
                 </span>
                 <span
                   className={cn(
-                    "text-[15px] font-extrabold",
+                    "text-[15px] font-bold",
                     state === "done" && "text-ink-strong",
                     state === "current" && "text-ocean",
                     state === "next" && "sr-only text-muted-foreground sm:not-sr-only",
@@ -78,7 +78,7 @@ export function SetupColumns({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-start gap-8">{children}</div>;
 }
 
-export const setupCard = "flex min-w-0 flex-[999_1_560px] flex-col gap-6 rounded-lg border-2 border-b-4 border-hairline p-[clamp(20px,3vw,32px)]";
+export const setupCard = "flex min-w-0 flex-[999_1_560px] flex-col gap-6 rounded-lg border-2 border-hairline p-[clamp(20px,3vw,32px)]";
 
 export function SetupAside({ label, children }: { label: string; children: ReactNode }) {
   return (

@@ -38,7 +38,7 @@ export function pinSetterResult(v: PinSetterValue): { secret: Secret | null; why
   return { secret: null, why: c.longEnough ? "Enter the same passphrase twice to continue" : "Use at least 8 characters to continue" };
 }
 
-const linkKey = "inline-flex min-h-11 cursor-pointer items-center gap-2 self-start text-base font-extrabold text-ocean";
+const linkKey = "inline-flex min-h-11 cursor-pointer items-center gap-2 self-start text-base font-bold text-ocean";
 
 /**
  * Choose a PIN or passphrase and type it twice (G2 ×4). The parent owns the value and the Save key.
@@ -59,7 +59,7 @@ export function PinSetter({ value: v, onChange }: { value: PinSetterValue; onCha
       onClick={() => set({ show: !v.show })}
       aria-pressed={v.show}
       aria-label={v.show ? `Hide ${noun}` : `Show ${noun}`}
-      className="-mr-2 inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[15px] font-extrabold text-ocean"
+      className="-mr-2 inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[15px] font-bold text-ocean"
     >
       {v.show ? <EyeOff aria-hidden className="size-5" strokeWidth={2.4} /> : <Eye aria-hidden className="size-5" strokeWidth={2.4} />}
       {v.show ? "Hide" : "Show"}
@@ -136,7 +136,7 @@ export function PinSetter({ value: v, onChange }: { value: PinSetterValue; onCha
             />
           </div>
           {c.pinMismatch && (
-            <span id="pin2-msg" role="alert" className="flex flex-wrap items-center gap-x-1.5 text-[15px] leading-[1.4] font-extrabold text-on-danger-tint">
+            <span id="pin2-msg" role="alert" className="flex flex-wrap items-center gap-x-1.5 text-[15px] leading-[1.4] font-bold text-on-danger-tint">
               <FieldError>The two PINs don&apos;t match. Type the second one again, or</FieldError>
               <button
                 type="button"
@@ -188,7 +188,7 @@ export function PinSetter({ value: v, onChange }: { value: PinSetterValue; onCha
             <span aria-hidden className="block h-1.5 overflow-hidden rounded-[3px] bg-hairline">
               <span className="block h-1.5 rounded-[3px] bg-sky" style={{ width: `${Math.min(100, Math.round((n / PASSPHRASE_MIN) * 100))}%` }} />
             </span>
-            <span className="font-extrabold text-ink-strong">
+            <span className="font-bold text-ink-strong">
               {n} of {PASSPHRASE_MIN} characters
             </span>
           </span>

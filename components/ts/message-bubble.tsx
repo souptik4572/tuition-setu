@@ -70,12 +70,12 @@ export function Bubble({
     >
       <p className="m-0 whitespace-pre-wrap break-words">
         {segments.map((s, i) => {
-          const text = s.bold ? <strong className="font-extrabold">{s.text}</strong> : s.text;
+          const text = s.bold ? <strong className="font-bold">{s.text}</strong> : s.text;
           if (!s.highlight) return <span key={i}>{text}</span>;
           return (
             <mark
               key={i}
-              className="rounded-[4px] border-b-[3px] border-orange bg-highlight px-1 py-px font-extrabold text-on-mark"
+              className="rounded-[4px] border-b-[3px] border-orange bg-highlight px-1 py-px font-bold text-on-mark"
             >
               {text}
               <span className="sr-only"> ({s.highlight})</span>

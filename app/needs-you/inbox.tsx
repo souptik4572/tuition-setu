@@ -22,7 +22,7 @@ export function ItemIcon({ type, className }: { type: NeedsYouItem["type"]; clas
 /** "3 TO CHECK" / "2 LEFT" (M2, N1). */
 export function CountChip({ n, word }: { n: number; word: string }) {
   return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-highlight px-2.5 text-[13px] font-extrabold tracking-[0.6px] text-on-highlight uppercase">
+    <span className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-highlight px-2.5 text-[13px] font-bold tracking-[0.6px] text-on-highlight uppercase">
       <CircleHelp aria-hidden className="size-4" strokeWidth={2.4} />
       {n} {word}
     </span>
@@ -44,7 +44,7 @@ export function ItemRows({ items, selectedId }: { items: NeedsYouItem[]; selecte
             >
               <ItemIcon type={item.type} />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[17px] leading-snug font-extrabold text-ink-strong">{item.title}</span>
+                <span className="text-[17px] leading-snug font-bold text-ink-strong">{item.title}</span>
                 <span className="text-sm break-words text-muted-foreground">{item.hint}</span>
               </span>
               <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-strong" strokeWidth={2.4} />
@@ -63,18 +63,18 @@ export function MatchedList({ matched }: { matched: MatchedItem[] }) {
   if (!matched.length) return null;
   return (
     <section aria-labelledby="matched-title" className="flex flex-col gap-2.5 rounded-lg border-2 border-hairline p-4">
-      <h2 id="matched-title" className="text-sm font-extrabold tracking-[0.8px] text-ink-strong uppercase">
+      <h2 id="matched-title" className="text-sm font-bold tracking-[0.8px] text-ink-strong uppercase">
         Matched for you
       </h2>
       <ul className="flex flex-col gap-2">
         {matched.map((m) => (
           <li key={m.entryId} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="inline-flex min-h-8 items-center gap-1.5 rounded-sm bg-sky-tint px-2.5 text-[15px] font-extrabold text-on-sky-tint">
+            <span className="inline-flex min-h-8 items-center gap-1.5 rounded-sm bg-sky-tint px-2.5 text-[15px] font-bold text-on-sky-tint">
               ‘{m.asWritten}’
               <ArrowRight aria-label="matched to" className="size-4" strokeWidth={2.6} />
               {m.studentName}
             </span>
-            <span className="text-xs font-extrabold tracking-[0.6px] text-ocean uppercase">Auto-matched</span>
+            <span className="text-xs font-bold tracking-[0.6px] text-ocean uppercase">Auto-matched</span>
             <Key
               variant="text"
               size="small"

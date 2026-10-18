@@ -22,7 +22,7 @@ export function CopyCommand({ command }: { command: string }) {
         type="button"
         onClick={copy}
         aria-label={copied ? "Copied" : "Copy command"}
-        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 border-hairline bg-surface text-ocean shadow-[0_2px_0_0_var(--hairline)] transition-[transform,box-shadow] duration-[90ms] active:translate-y-0.5 active:shadow-none"
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 border-hairline bg-surface text-ocean shadow-[0_1px_0_0_var(--hairline)] transition-[transform,box-shadow] duration-[90ms] active:translate-y-0.5 active:shadow-none"
       >
         {copied ? <Check aria-hidden className="size-5" strokeWidth={2.6} /> : <Copy aria-hidden className="size-5" strokeWidth={2.4} />}
       </button>

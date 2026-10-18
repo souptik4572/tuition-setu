@@ -154,7 +154,7 @@ export function ReviewScreen({ review, canAct }: { review: Review; canAct: boole
     <div className="mx-auto flex w-full max-w-332 flex-col gap-6 px-4 pt-4 lg:px-6 lg:pt-8">
       <header className={cn("flex flex-wrap items-end justify-between gap-4", showDetail && "hidden lg:flex")}>
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-[34px] leading-[1.1] font-extrabold tracking-[-0.8px] text-ink-strong lg:text-5xl lg:tracking-[-1.2px]">
+          <h1 className="font-display text-[34px] leading-[1.1] font-bold tracking-[-0.8px] text-ink-strong lg:text-5xl lg:tracking-[-1.2px]">
             <span className="lg:hidden">Review this week</span>
             <span className="hidden lg:inline">Weekly review</span>
           </h1>
@@ -162,8 +162,8 @@ export function ReviewScreen({ review, canAct }: { review: Review; canAct: boole
         </div>
         <div className="flex w-full flex-wrap items-end justify-between gap-4 lg:w-auto lg:flex-nowrap">
           <div className="flex min-w-50 flex-1 flex-col gap-1.5 lg:w-60 lg:flex-none">
-            <span className="text-[15px] font-extrabold text-ink-strong">
-              {review.sent} of {total} sent{review.skipped > 0 && <span className="font-semibold text-muted-foreground"> · {review.skipped} skipped</span>}
+            <span className="text-[15px] font-bold text-ink-strong">
+              {review.sent} of {total} sent{review.skipped > 0 && <span className="font-medium text-muted-foreground"> · {review.skipped} skipped</span>}
             </span>
             <span role="progressbar" aria-label="Updates sent" aria-valuemin={0} aria-valuemax={total} aria-valuenow={review.sent} className="flex h-2.5 overflow-hidden rounded-full bg-field">
               <span className="bg-sky" style={{ width: `${total ? (review.sent / total) * 100 : 0}%` }} />
@@ -177,14 +177,14 @@ export function ReviewScreen({ review, canAct }: { review: Review; canAct: boole
 
       {rows.length === 0 ? (
         <section className="flex flex-col items-center gap-3 rounded-lg bg-field px-6 py-10 text-center">
-          <h2 className="text-[22px] font-extrabold text-ink-strong">No students yet</h2>
+          <h2 className="text-[22px] font-bold text-ink-strong">No students yet</h2>
           <p className="text-base text-muted-foreground">Add your students, then type a note after class.</p>
           <KeyLink href="/students/new">Add a student</KeyLink>
         </section>
       ) : (
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] lg:items-start lg:gap-8">
-          <section aria-labelledby="students-title" className={cn("flex-col overflow-hidden rounded-lg border-2 border-b-4 border-hairline", showDetail ? "hidden lg:flex" : "flex")}>
-            <h2 id="students-title" className="px-4 pt-3.5 pb-2 text-sm font-extrabold tracking-[0.8px] text-ink-strong uppercase">
+          <section aria-labelledby="students-title" className={cn("flex-col overflow-hidden rounded-lg border-2 border-hairline", showDetail ? "hidden lg:flex" : "flex")}>
+            <h2 id="students-title" className="px-4 pt-3.5 pb-2 text-sm font-bold tracking-[0.8px] text-ink-strong uppercase">
               Students · {rows.length}
             </h2>
             <ul>
@@ -198,11 +198,11 @@ export function ReviewScreen({ review, canAct }: { review: Review; canAct: boole
                       aria-current={selected ? "page" : undefined}
                       className={cn("flex min-h-17 items-center gap-3 px-4 py-2.5 no-underline", selected ? "lg:bg-sky-tint" : "hover:bg-field")}
                     >
-                      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-md bg-field text-sm font-extrabold text-ink-strong">
+                      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-md bg-field text-sm font-bold text-ink-strong">
                         {initials(row.fullName)}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-base font-extrabold text-ink-strong">{row.fullName}</span>
+                        <span className="text-base font-bold text-ink-strong">{row.fullName}</span>
                         <span className="text-sm text-muted-foreground">
                           Class {row.classGrade} · {LANGUAGE_NAME[row.language]}
                         </span>
@@ -246,10 +246,10 @@ export function ReviewScreen({ review, canAct }: { review: Review; canAct: boole
 
 function Panel({ title, sub, children, aside }: { title: ReactNode; sub?: ReactNode; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-lg border-2 border-b-4 border-hairline p-4 sm:p-6">
+    <section className="flex flex-col gap-4 rounded-lg border-2 border-hairline p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col">
-          <h2 className="text-xl font-extrabold text-ink-strong">{title}</h2>
+          <h2 className="text-xl font-bold text-ink-strong">{title}</h2>
           {sub && <span className="text-[15px] text-muted-foreground">{sub}</span>}
         </div>
         {aside}
@@ -356,7 +356,7 @@ function StudentUpdate({
           {blocking.map((i, n) => (
             <span key={n}>{i.message}</span>
           ))}
-          <span className="font-semibold">{act ? "Edit the message yourself, or dismiss this if it's right." : "Fix it, or edit the message yourself."}</span>
+          <span className="font-medium">{act ? "Edit the message yourself, or dismiss this if it's right." : "Fix it, or edit the message yourself."}</span>
         </span>
       </Banner>
     );
@@ -365,7 +365,7 @@ function StudentUpdate({
       <Banner variant="caution" icon={History}>
         <span className="flex flex-col gap-0.5">
           <span>Out of date — a new note about {name} was saved after this update was written.</span>
-          <span className="font-semibold">Write it again to include it. Nothing you typed is lost.</span>
+          <span className="font-medium">Write it again to include it. Nothing you typed is lost.</span>
         </span>
       </Banner>
     );
@@ -468,7 +468,7 @@ function StudentUpdate({
         <Link href={`/cycles/${cycleId}`} aria-label="Back to Review" className="-ml-2 flex size-12 items-center justify-center rounded-md text-ink-strong">
           <ArrowLeft aria-hidden className="size-6" strokeWidth={2.4} />
         </Link>
-        <h1 className="flex-1 text-xl font-extrabold text-ink-strong">{name}&apos;s update</h1>
+        <h1 className="flex-1 text-xl font-bold text-ink-strong">{name}&apos;s update</h1>
         {writing !== null ? <StatusChip status="writing" /> : detail.chip !== "no_notes" && <StatusChip status={detail.chip} />}
       </header>
 
@@ -476,14 +476,14 @@ function StudentUpdate({
         title={<span className="hidden lg:inline">{name}&apos;s update</span>}
         sub={
           <>
-            To <strong className="font-extrabold text-ink-strong">{parent}</strong> on WhatsApp · <span lang={student.language}>{LANGUAGE_LABEL[student.language]}</span>
+            To <strong className="font-bold text-ink-strong">{parent}</strong> on WhatsApp · <span lang={student.language}>{LANGUAGE_LABEL[student.language]}</span>
           </>
         }
         aside={writing === null && detail.chip !== "no_notes" ? <span className="hidden lg:block"><StatusChip status={detail.chip} /></span> : undefined}
       >
         {writing !== null ? (
           <>
-            <p role="status" className="flex items-center gap-2 text-base font-extrabold text-ocean">
+            <p role="status" className="flex items-center gap-2 text-base font-bold text-ocean">
               Writing {name}&apos;s update…
             </p>
             <MessageBubble header={`To ${parent}`} message={writing || " "} language={student.language} streaming />
@@ -495,7 +495,7 @@ function StudentUpdate({
           </>
         ) : editing && draft ? (
           <div className="flex flex-col gap-3">
-            <label htmlFor="edit-body" className="text-base font-extrabold text-ink-strong">
+            <label htmlFor="edit-body" className="text-base font-bold text-ink-strong">
               The message, between the greeting and your sign-off
             </label>
             <textarea id="edit-body" lang={student.language} value={text} onChange={(e) => setText(e.target.value)} rows={9} className={cn(inputClass(), "h-auto py-3 text-[17px] leading-normal")} />
@@ -562,7 +562,7 @@ function StudentUpdate({
             {detail.facts.assessments.map((a, i) => (
               <div key={i} className="contents">
                 <dt className="text-muted-foreground">{a.label}</dt>
-                <dd className="font-extrabold text-ink-strong">
+                <dd className="font-bold text-ink-strong">
                   {a.scored}/{a.max} · {a.pct}%
                 </dd>
               </div>
@@ -570,19 +570,19 @@ function StudentUpdate({
             {detail.facts.trendBasis && (
               <div className="contents">
                 <dt className="text-muted-foreground">Recent average</dt>
-                <dd className="font-extrabold text-ink-strong">{detail.facts.trendBasis.previousAvgPct}%</dd>
+                <dd className="font-bold text-ink-strong">{detail.facts.trendBasis.previousAvgPct}%</dd>
               </div>
             )}
             {detail.facts.homework && (
               <div className="contents">
                 <dt className="text-muted-foreground">Homework missed</dt>
-                <dd className="font-extrabold text-ink-strong">{detail.facts.homework.missed}</dd>
+                <dd className="font-bold text-ink-strong">{detail.facts.homework.missed}</dd>
               </div>
             )}
             {detail.facts.topics.length > 0 && (
               <div className="contents">
                 <dt className="text-muted-foreground">Topics</dt>
-                <dd className="font-extrabold text-ink-strong">{detail.facts.topics.join(", ")}</dd>
+                <dd className="font-bold text-ink-strong">{detail.facts.topics.join(", ")}</dd>
               </div>
             )}
           </dl>

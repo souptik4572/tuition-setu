@@ -92,7 +92,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
     <SetupFrame>
       <section aria-labelledby="welcome-title" className={cn(setupCard, "mx-auto w-full max-w-[640px] flex-none items-start")}>
         <AppMark size={64} />
-        <h1 id="welcome-title" className="font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-extrabold tracking-[-1px] text-ink-strong">
+        <h1 id="welcome-title" className="font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-bold tracking-[-1px] text-ink-strong">
           Welcome to TuitionSetu
         </h1>
         <p className="text-[17px] leading-normal text-muted-foreground">
@@ -135,7 +135,7 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
 
   const card = (on: boolean) =>
     cn(
-      "flex cursor-pointer rounded-md border-2 border-b-4 text-left",
+      "flex cursor-pointer rounded-md border-2 text-left",
       on ? "border-sky bg-sky-tint" : "border-hairline bg-surface",
     );
   const dot = (on: boolean) => (
@@ -149,7 +149,7 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
       <SetupColumns>
         <form aria-labelledby="about-title" noValidate onSubmit={submit} className={cn(setupCard, "gap-7")}>
           <div className="flex flex-col gap-2">
-            <h1 id="about-title" className="font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-extrabold tracking-[-1px] text-ink-strong">
+            <h1 id="about-title" className="font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-bold tracking-[-1px] text-ink-strong">
               About you
             </h1>
             <p className="max-w-[620px] text-[17px] leading-normal text-muted-foreground">
@@ -206,7 +206,7 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
             <legend className={cn(labelClass, "mb-2.5")}>Subjects you teach</legend>
             <div className="flex flex-wrap items-center gap-2.5">
               {profile.subjects.map((subject) => (
-                <span key={subject} className="inline-flex h-11 items-center rounded-md border-2 border-sky bg-sky-tint pl-3.5 text-base font-extrabold text-on-sky-tint">
+                <span key={subject} className="inline-flex h-11 items-center rounded-md border-2 border-sky bg-sky-tint pl-3.5 text-base font-bold text-on-sky-tint">
                   {subject}
                   <button
                     type="button"
@@ -247,7 +247,7 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
                 <button
                   type="button"
                   onClick={() => setAdding(true)}
-                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 border-hairline bg-surface px-3.5 text-base font-extrabold text-ocean"
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 border-hairline bg-surface px-3.5 text-base font-bold text-ocean"
                 >
                   <Plus aria-hidden className="size-[18px]" strokeWidth={2.6} />
                   Add subject
@@ -296,7 +296,7 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
                 const on = profile.tone === t.value;
                 return (
                   <RadioGroup.Item key={t.value} value={t.value} className={cn(card(on), "flex-col items-start gap-2.5 rounded-lg p-4")}>
-                    <span className={cn("flex items-center gap-2.5 text-[17px] font-extrabold", on ? "text-on-sky-tint" : "text-ink-strong")}>
+                    <span className={cn("flex items-center gap-2.5 text-[17px] font-bold", on ? "text-on-sky-tint" : "text-ink-strong")}>
                       {dot(on)}
                       {t.label}
                     </span>
@@ -344,12 +344,12 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
                   aria-describedby="setup-fee-help"
                   className="group flex h-11 w-16 shrink-0 cursor-pointer items-center"
                 >
-                  <span aria-hidden className="relative block h-8 w-14 rounded-2xl bg-skip-border transition-colors duration-150 group-aria-checked:bg-sky">
-                    <Switch.Thumb className="absolute top-1 left-1 block size-6 rounded-full bg-white shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-[left] duration-150 data-[state=checked]:left-7" />
+                  <span aria-hidden className="relative block h-8 w-14 rounded-sm bg-skip-border transition-colors duration-150 group-aria-checked:bg-sky">
+                    <Switch.Thumb className="absolute top-1 left-1 block size-6 rounded-[6px] bg-white transition-[left] duration-150 data-[state=checked]:left-7" />
                   </span>
                 </Switch.Root>
                 <span className="flex flex-col gap-0.5 pt-0.5">
-                  <span className={cn("text-base font-extrabold", profile.includeFeeReminders ? "text-on-sky-tint" : "text-ink-strong")}>
+                  <span className={cn("text-base font-bold", profile.includeFeeReminders ? "text-on-sky-tint" : "text-ink-strong")}>
                     {profile.includeFeeReminders ? "On" : "Off"}
                   </span>
                   <span id="setup-fee-help" className={helpClass}>
@@ -368,7 +368,7 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
         </form>
 
         <SetupAside label="How an update will sound">
-          <h2 className="text-xl font-extrabold text-ink-strong">How an update will sound</h2>
+          <h2 className="text-xl font-bold text-ink-strong">How an update will sound</h2>
           <p className="text-[15px] leading-normal text-muted-foreground">A fictional example. It changes as you choose.</p>
           <div
             aria-live="polite"
@@ -418,7 +418,7 @@ function SetAPin({ profile, value, onChange, onBack }: { profile: SetupProfile; 
       <SetupColumns>
         <form aria-labelledby="pin-title" noValidate onSubmit={save} className={setupCard}>
           <div className="flex flex-col gap-3">
-            <h1 id="pin-title" className="font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-extrabold tracking-[-1px] text-ink-strong">
+            <h1 id="pin-title" className="font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-bold tracking-[-1px] text-ink-strong">
               {value.mode === "pin" ? "Set a PIN" : "Set a passphrase"}
             </h1>
             <div className="flex max-w-[620px] items-start gap-3 rounded-md bg-sky-tint px-4 py-3.5 text-on-sky-tint">
@@ -433,7 +433,7 @@ function SetAPin({ profile, value, onChange, onBack }: { profile: SetupProfile; 
             <Info aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={2.4} />
             <span>
               If you forget it, it can be reset on this laptop.{" "}
-              <a href="/login/forgot" target="_blank" rel="noopener" className="font-extrabold text-ocean underline">
+              <a href="/login/forgot" target="_blank" rel="noopener" className="font-bold text-ocean underline">
                 How resetting works
               </a>
             </span>
@@ -462,7 +462,7 @@ function SetAPin({ profile, value, onChange, onBack }: { profile: SetupProfile; 
           <span aria-hidden className="flex size-11 items-center justify-center rounded-md bg-surface text-ink-strong">
             <KeyRound className="size-6" strokeWidth={2.2} />
           </span>
-          <h2 className="text-xl font-extrabold text-ink-strong">When you&apos;ll need it</h2>
+          <h2 className="text-xl font-bold text-ink-strong">When you&apos;ll need it</h2>
           <ul className="flex flex-col gap-3 text-base leading-normal">
             {[
               "Once on each phone or laptop you open TuitionSetu on.",

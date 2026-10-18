@@ -25,7 +25,7 @@ export function DesktopNav() {
             href={s.href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "flex h-11 items-center rounded-md px-3.5 text-[15px] font-extrabold uppercase tracking-[0.8px] no-underline",
+              "flex h-11 items-center rounded-md px-3.5 text-[15px] font-bold no-underline",
               current ? "bg-sky-tint text-ocean" : "text-ink-strong hover:bg-field",
             )}
           >
@@ -37,7 +37,7 @@ export function DesktopNav() {
   );
 }
 
-const tab = "flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-md text-xs font-extrabold uppercase tracking-[0.6px] no-underline [&_svg]:size-6";
+const tab = "flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-md text-[13px] font-bold no-underline [&_svg]:size-6";
 
 export function PhoneNav() {
   const path = usePathname();
@@ -60,7 +60,7 @@ export function PhoneNav() {
       <Link
         href="/capture"
         aria-current={path.startsWith("/capture") ? "page" : undefined}
-        className={cn(tab, "-mt-5 h-[68px] rounded-lg bg-sky text-on-sky shadow-[0_4px_0_0_var(--sky-lip)] transition-[transform,box-shadow] duration-[90ms] active:translate-y-1 active:shadow-none")}
+        className={cn(tab, "-mt-5 h-[68px] rounded-lg bg-sky text-on-sky shadow-[0_2px_0_0_var(--sky-lip)] transition-[transform,box-shadow] duration-[90ms] active:translate-y-0.5 active:shadow-none")}
       >
         <Plus aria-hidden strokeWidth={2.6} />
         Capture

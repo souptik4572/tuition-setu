@@ -36,7 +36,7 @@ export default async function StudentMessagesPage(props: PageProps<"/students/[i
             <ArrowLeft aria-hidden className="size-6" strokeWidth={2.4} />
           </Link>
           <div className="flex min-w-0 flex-col">
-            <h1 className="text-xl leading-tight font-extrabold wrap-break-word text-ink-strong lg:text-[28px]">Messages to {parent}</h1>
+            <h1 className="text-xl leading-tight font-bold wrap-break-word text-ink-strong lg:text-[28px]">Messages to {parent}</h1>
             <p className="text-[15px] text-muted-foreground">
               {student.fullName}&apos;s updates · {formatPhone(student.parentPhone)}
             </p>
@@ -51,7 +51,7 @@ export default async function StudentMessagesPage(props: PageProps<"/students/[i
           <ol aria-label={`Messages to ${parent}`} className="flex flex-col gap-5 rounded-md bg-field px-4 py-5">
             {sent.map(({ draft, cycle }) => (
               <li key={cycle.id} id={`week-${cycle.id}`} className="flex scroll-mt-4 flex-col gap-3">
-                <span className="self-center rounded-sm bg-surface px-3 py-1 text-sm font-extrabold text-muted-foreground">Week of {cycle.label}</span>
+                <span className="self-center rounded-sm bg-surface px-3 py-1 text-sm font-bold text-muted-foreground">Week of {cycle.label}</span>
                 <Bubble
                   message={draft.messageFinal}
                   language={draft.language}

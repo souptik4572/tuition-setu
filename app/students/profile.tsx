@@ -50,10 +50,10 @@ const initials = (name: string) =>
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const fact = "inline-flex min-h-8 items-center gap-1.5 rounded-sm border-2 border-hairline px-2.5 text-[15px] font-extrabold text-ink-strong";
-const soft = "inline-flex min-h-8 items-center rounded-sm bg-field px-2.5 text-[15px] font-extrabold text-ink-strong";
+const fact = "inline-flex min-h-8 items-center gap-1.5 rounded-sm border-2 border-hairline px-2.5 text-[15px] font-bold text-ink-strong";
+const soft = "inline-flex min-h-8 items-center rounded-sm bg-field px-2.5 text-[15px] font-bold text-ink-strong";
 const tabClass =
-  "inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-2 border-transparent px-4 text-base font-extrabold text-ink-strong data-[state=active]:border-hairline data-[state=active]:bg-surface data-[state=active]:text-ocean";
+  "inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-2 border-transparent px-4 text-base font-bold text-ink-strong data-[state=active]:border-hairline data-[state=active]:bg-surface data-[state=active]:text-ocean";
 
 /**
  * A student's profile (R3-Profile on phones, the D4-Profile panel on the laptop): details, the
@@ -122,7 +122,7 @@ export function Profile({
   const deleteNote = role === "teacher" ? `Only the owner${ownerFirst ? `, ${ownerFirst},` : ""} can delete a student permanently.` : undefined;
 
   return (
-    <section aria-labelledby="profile-name" className="flex min-w-0 flex-col gap-5 lg:rounded-lg lg:border-2 lg:border-b-4 lg:border-hairline lg:p-6">
+    <section aria-labelledby="profile-name" className="flex min-w-0 flex-col gap-5 lg:rounded-lg lg:border-2 lg:border-hairline lg:p-6">
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-4">
         <Link href="/students" aria-label="Back to Students" className="-ml-2 flex size-12 items-center justify-center rounded-md text-ink-strong lg:hidden">
           <ArrowLeft aria-hidden className="size-6" strokeWidth={2.4} />
@@ -133,10 +133,10 @@ export function Profile({
           </div>
         )}
         <div className="col-span-2 flex min-w-0 items-center gap-4 lg:col-span-1 lg:col-start-1 lg:row-start-1">
-          <span aria-hidden className="flex size-[60px] shrink-0 items-center justify-center rounded-lg bg-sky-tint text-[22px] font-extrabold text-ocean">
+          <span aria-hidden className="flex size-[60px] shrink-0 items-center justify-center rounded-lg bg-sky-tint text-[22px] font-bold text-ocean">
             {initials(student.fullName)}
           </span>
-          <h1 id="profile-name" className="min-w-0 font-display text-[32px] leading-[1.15] font-extrabold tracking-[-0.6px] break-words text-ink-strong">
+          <h1 id="profile-name" className="min-w-0 font-display text-[32px] leading-[1.15] font-bold tracking-[-0.6px] break-words text-ink-strong">
             {student.fullName}
           </h1>
         </div>
@@ -146,7 +146,7 @@ export function Profile({
         <p className="flex items-start gap-2.5 rounded-md bg-field px-4 py-3.5 text-base leading-normal text-ink">
           <Eye aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-strong" strokeWidth={2.4} />
           <span>
-            <strong className="font-extrabold">View only.</strong> Owners and teachers can change {name}&apos;s details. You can still capture notes about {name}.
+            <strong className="font-bold">View only.</strong> Owners and teachers can change {name}&apos;s details. You can still capture notes about {name}.
           </span>
         </p>
       )}
@@ -155,7 +155,7 @@ export function Profile({
         <div className="flex flex-wrap items-center gap-3 rounded-md border-2 border-hairline bg-field px-4 py-3.5">
           <Archive aria-hidden className="size-5 shrink-0 text-ink-strong" strokeWidth={2.4} />
           <span className="min-w-0 flex-[1_1_200px] text-base leading-normal">
-            <strong className="font-extrabold">Archived {student.archivedOn}.</strong> {name} doesn&apos;t appear in your student list or weekly reviews.
+            <strong className="font-bold">Archived {student.archivedOn}.</strong> {name} doesn&apos;t appear in your student list or weekly reviews.
           </span>
           {canEdit && (
             <Key variant="secondary" size="small" onClick={restore} disabled={pending}>
@@ -192,8 +192,8 @@ export function Profile({
         <div className="flex items-start gap-3 px-4 py-3.5">
           <MessageCircle aria-hidden className="mt-1 size-5 shrink-0 text-ink-strong" strokeWidth={2.4} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-sm font-extrabold tracking-[0.6px] text-muted-foreground uppercase">{parent}&apos;s WhatsApp</span>
-            <span className="text-[19px] font-extrabold text-ink-strong">{student.phone.display}</span>
+            <span className="text-sm font-bold tracking-[0.6px] text-muted-foreground uppercase">{parent}&apos;s WhatsApp</span>
+            <span className="text-[19px] font-bold text-ink-strong">{student.phone.display}</span>
             {siblings.length > 0 && <span className="text-[15px] text-muted-foreground">Also used for {siblings.join(", ")}</span>}
           </div>
           <a
@@ -201,7 +201,7 @@ export function Profile({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Check ${student.parentName ?? "the parent"}'s number on WhatsApp (opens in a new tab)`}
-            className="-mr-2 inline-flex min-h-11 items-center px-2 text-base font-extrabold text-ocean"
+            className="-mr-2 inline-flex min-h-11 items-center px-2 text-base font-bold text-ocean"
           >
             Check
           </a>
@@ -210,7 +210,7 @@ export function Profile({
           <div className="flex items-start gap-3 border-t-2 border-hairline px-4 py-3.5">
             <FileText aria-hidden className="mt-1 size-5 shrink-0 text-ink-strong" strokeWidth={2.4} />
             <div className="flex min-w-0 flex-col">
-              <span className="text-sm font-extrabold tracking-[0.6px] text-muted-foreground uppercase">Notes for messages</span>
+              <span className="text-sm font-bold tracking-[0.6px] text-muted-foreground uppercase">Notes for messages</span>
               <span className="text-base leading-normal break-words">{student.standingNotes}</span>
             </div>
           </div>
@@ -233,19 +233,19 @@ export function Profile({
             updates.map((u) => (
               <article key={u.cycleId} className="flex flex-col gap-2 rounded-lg border-2 border-hairline px-4 py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-[17px] font-extrabold text-ink-strong">{u.open ? `This week · ${u.label}` : u.label}</h2>
+                  <h2 className="text-[17px] font-bold text-ink-strong">{u.open ? `This week · ${u.label}` : u.label}</h2>
                   <StatusChip status={u.status} />
                 </div>
                 <p lang={u.language} className="line-clamp-2 text-base leading-normal">
                   {u.body}
                 </p>
                 {u.status === "sent" ? (
-                  <Link href={`/students/${student.id}/messages#week-${u.cycleId}`} className="self-start text-base font-extrabold text-ocean">
+                  <Link href={`/students/${student.id}/messages#week-${u.cycleId}`} className="self-start text-base font-bold text-ocean">
                     Read message
                   </Link>
                 ) : (
                   u.open && (
-                    <Link href={`/cycles/${u.cycleId}?student=${student.id}`} className="self-start text-base font-extrabold text-ocean">
+                    <Link href={`/cycles/${u.cycleId}?student=${student.id}`} className="self-start text-base font-bold text-ocean">
                       Open update
                     </Link>
                   )
@@ -259,7 +259,7 @@ export function Profile({
             <p className="rounded-md bg-field px-4 py-5 text-base leading-normal text-muted-foreground">No scores yet. Scores from your notes about {name} show here.</p>
           ) : (
             <table className="w-full border-collapse text-left text-base">
-              <thead className="text-sm font-extrabold text-muted-foreground">
+              <thead className="text-sm font-bold text-muted-foreground">
                 <tr>
                   <th scope="col" className="py-2 pr-3">
                     Date
@@ -277,7 +277,7 @@ export function Profile({
                   <tr key={s.id} className="border-t-2 border-hairline">
                     <td className="py-3 pr-3 whitespace-nowrap">{s.date}</td>
                     <td className="py-3 pr-3">{s.label}</td>
-                    <td className="py-3 text-right font-extrabold whitespace-nowrap text-ink-strong">{s.score}</td>
+                    <td className="py-3 text-right font-bold whitespace-nowrap text-ink-strong">{s.score}</td>
                   </tr>
                 ))}
               </tbody>
@@ -357,7 +357,7 @@ export function Profile({
         <p className="flex items-start gap-2.5 rounded-md bg-field px-4 py-3.5 text-[15px] leading-normal">
           <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-strong" strokeWidth={2.4} />
           <span>
-            <strong className="font-extrabold">When to use this:</strong> when a parent asks you to remove their child&apos;s details.{" "}
+            <strong className="font-bold">When to use this:</strong> when a parent asks you to remove their child&apos;s details.{" "}
             {archived
               ? `Otherwise keep ${name} archived — the history stays and you can bring ${name} back.`
               : `If ${name} has just stopped coming, archive instead — the history stays and you can bring ${name} back.`}

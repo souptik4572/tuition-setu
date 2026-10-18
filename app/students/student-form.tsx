@@ -68,11 +68,11 @@ const uniq = (items: (string | null)[]) => [...new Set(items.filter((s): s is st
 
 const chip = (on: boolean) =>
   cn(
-    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 px-3.5 text-base font-extrabold",
+    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 px-3.5 text-base font-bold",
     on ? "border-sky bg-sky-tint text-on-sky-tint" : "border-hairline bg-surface text-ink-strong",
   );
 
-const addKey = "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 border-hairline bg-surface px-3.5 text-base font-extrabold text-ocean";
+const addKey = "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 border-hairline bg-surface px-3.5 text-base font-bold text-ocean";
 
 function Label({ htmlFor, id, required, optional, children }: { htmlFor?: string; id?: string; required?: boolean; optional?: boolean; children: ReactNode }) {
   const Tag = htmlFor ? "label" : "span";
@@ -85,7 +85,7 @@ function Label({ htmlFor, id, required, optional, children }: { htmlFor?: string
           *
         </span>
       )}
-      {optional && <span className="font-semibold text-muted-foreground"> (optional)</span>}
+      {optional && <span className="font-medium text-muted-foreground"> (optional)</span>}
     </Tag>
   );
 }
@@ -195,7 +195,7 @@ export function StudentForm({
       {heading}
       {intro && (
         <p className={helpClass}>
-          Fields marked <span className="font-extrabold text-danger">*</span> are needed for updates.
+          Fields marked <span className="font-bold text-danger">*</span> are needed for updates.
         </p>
       )}
 
@@ -374,7 +374,7 @@ export function StudentForm({
                 key={l.code}
                 value={l.code}
                 className={cn(
-                  "flex h-[52px] min-w-[120px] cursor-pointer items-center gap-2 rounded-md border-2 border-b-4 px-[18px] text-left",
+                  "flex h-[52px] min-w-[120px] cursor-pointer items-center gap-2 rounded-md border-2 px-[18px] text-left",
                   on ? "border-sky bg-sky-tint text-on-sky-tint" : "border-hairline bg-surface text-ink",
                 )}
               >
@@ -384,7 +384,7 @@ export function StudentForm({
                 <span lang={l.code} className="text-[19px] font-bold">
                   {LANGUAGE_LABEL[l.code]}
                 </span>
-                {l.english && <span className="text-sm font-extrabold text-muted-foreground">({l.english})</span>}
+                {l.english && <span className="text-sm font-bold text-muted-foreground">({l.english})</span>}
               </RadioGroup.Item>
             );
           })}
@@ -399,7 +399,7 @@ export function StudentForm({
           </Label>
           <div className="flex flex-wrap items-center gap-2.5">
             {values.nicknames.map((nickname) => (
-              <span key={nickname} className="inline-flex h-11 items-center rounded-md border-2 border-hairline bg-field pl-3.5 text-base font-extrabold text-ink-strong">
+              <span key={nickname} className="inline-flex h-11 items-center rounded-md border-2 border-hairline bg-field pl-3.5 text-base font-bold text-ink-strong">
                 {nickname}
                 <button
                   type="button"
@@ -455,12 +455,12 @@ export function StudentForm({
             aria-describedby="student-fees-help"
             className="group flex h-11 w-16 shrink-0 cursor-pointer items-center"
           >
-            <span aria-hidden className="relative block h-8 w-14 rounded-2xl bg-skip-border transition-colors duration-150 group-aria-checked:bg-sky">
-              <Switch.Thumb className="absolute top-1 left-1 block size-6 rounded-full bg-surface shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-[left] duration-150 data-[state=checked]:left-7" />
+            <span aria-hidden className="relative block h-8 w-14 rounded-sm bg-skip-border transition-colors duration-150 group-aria-checked:bg-sky">
+              <Switch.Thumb className="absolute top-1 left-1 block size-6 rounded-[6px] bg-surface transition-[left] duration-150 data-[state=checked]:left-7" />
             </span>
           </Switch.Root>
           <span className="flex flex-col gap-0.5 pt-0.5">
-            <span id="student-fees-label" className="text-base font-extrabold text-ink-strong">
+            <span id="student-fees-label" className="text-base font-bold text-ink-strong">
               Fees pending
             </span>
             <span id="student-fees-help" className={helpClass}>

@@ -77,7 +77,7 @@ export function PinBoxes({
           <span
             key={i}
             className={cn(
-              "flex items-center justify-center border-2 text-[28px] font-extrabold text-ink",
+              "flex items-center justify-center border-2 text-[28px] font-bold text-ink",
               size === "pad" ? "h-14 rounded-md" : "h-[60px] rounded-[10px]",
               locked
                 ? "border-hairline bg-field"
@@ -146,10 +146,10 @@ export function PinPad({
     if (digits.length === 6) timer.current = setTimeout(() => onComplete(digits), 160);
   };
 
-  const key = "h-16 cursor-pointer rounded-lg text-[28px] font-extrabold transition-[transform,box-shadow] duration-[90ms] disabled:cursor-not-allowed";
+  const key = "h-16 cursor-pointer rounded-lg text-[28px] font-bold transition-[transform,box-shadow] duration-[90ms] disabled:cursor-not-allowed";
   const digitKey = cn(
     key,
-    "border-2 border-hairline shadow-[0_2px_0_0_var(--hairline)] enabled:active:translate-y-0.5 enabled:active:shadow-none",
+    "border-2 border-hairline shadow-[0_1px_0_0_var(--hairline)] enabled:active:translate-y-0.5 enabled:active:shadow-none",
     locked ? "bg-field text-muted-foreground" : "bg-surface text-ink",
   );
 

@@ -76,7 +76,7 @@ export function PhoneField({
           error ? "border-danger bg-surface" : "border-field-border",
         )}
       >
-        <span className="flex w-[58px] shrink-0 items-center justify-center border-r-2 border-hairline text-[17px] font-extrabold text-ink-strong">
+        <span className="flex w-[58px] shrink-0 items-center justify-center border-r-2 border-hairline text-[17px] font-bold text-ink-strong">
           {abroad ? (
             <>
               <Globe aria-hidden className="size-5" strokeWidth={2.2} />
@@ -113,7 +113,7 @@ export function PhoneField({
           <span className="flex flex-col">
             <span>Enter a 10-digit mobile number</span>
             {phone.digitCount > 0 && (
-              <span className="font-semibold">
+              <span className="font-medium">
                 {abroad ? "Check the country code and the number." : `This one has ${phone.digitCount} ${phone.digitCount === 1 ? "digit" : "digits"}.`}
               </span>
             )}
@@ -126,7 +126,7 @@ export function PhoneField({
           <span role="status" className="flex items-start gap-2 rounded-md bg-sky-tint px-3.5 py-3 text-[15px] leading-[1.45] text-on-sky-tint">
             <Check aria-hidden className="mt-0.5 size-[18px] shrink-0" strokeWidth={2.8} />
             <span className="flex flex-col">
-              <strong className="font-extrabold">Messages will go to {phone.display}</strong>
+              <strong className="font-bold">Messages will go to {phone.display}</strong>
               {phone.international ? (
                 <span>
                   Country code {phone.display.split(" ")[0]}
@@ -143,13 +143,13 @@ export function PhoneField({
           <span className="flex items-start gap-2.5 rounded-md bg-field px-3.5 py-3 text-[15px] leading-[1.45] text-ink">
             <Info aria-hidden className="mt-0.5 size-[18px] shrink-0 text-ocean" strokeWidth={2.4} />
             <span>
-              <strong className="font-extrabold">Also used for {list(siblings)}.</strong> That&apos;s fine for brothers and sisters — each gets their own update.
+              <strong className="font-bold">Also used for {list(siblings)}.</strong> That&apos;s fine for brothers and sisters — each gets their own update.
             </span>
           </span>
         )}
 
         {abroad ? (
-          <button type="button" onClick={() => onChange("")} className="cursor-pointer self-start text-[15px] font-extrabold text-ocean">
+          <button type="button" onClick={() => onChange("")} className="cursor-pointer self-start text-[15px] font-bold text-ocean">
             Use an Indian number (+91) instead
           </button>
         ) : (
@@ -162,7 +162,7 @@ export function PhoneField({
               href={`https://wa.me/${phone.digits}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 self-start rounded-md border-2 border-sky bg-sky-tint px-3.5 text-[15px] font-extrabold text-on-sky-tint no-underline"
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-md border-2 border-sky bg-sky-tint px-3.5 text-[15px] font-bold text-on-sky-tint no-underline"
             >
               <MessageCircle aria-hidden className="size-[18px]" strokeWidth={2.4} />
               Check on WhatsApp

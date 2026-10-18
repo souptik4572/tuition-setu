@@ -24,11 +24,11 @@ export function Toast({ toast, onDone }: { toast: ToastMessage | null; onDone: (
       className="pointer-events-none fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 flex justify-center lg:inset-x-auto lg:right-8 lg:bottom-8"
     >
       {toast && (
-        <div className="pointer-events-auto flex w-full max-w-[420px] animate-rise items-center gap-3 rounded-md bg-sent py-2 pr-2 pl-4 text-base font-extrabold text-on-sent lg:w-[400px]">
+        <div className="pointer-events-auto flex w-full max-w-[420px] animate-rise items-center gap-3 rounded-md bg-sent py-2 pr-2 pl-4 text-base font-bold text-on-sent lg:w-[400px]">
           <Check aria-hidden className="size-5 shrink-0" strokeWidth={2.8} />
           <span className="min-w-0 flex-1 py-2">{toast.text}</span>
           {toast.link && (
-            <Link href={toast.link.href} onClick={onDone} className="flex h-11 shrink-0 items-center rounded-md px-3 text-[15px] font-extrabold tracking-[0.8px] text-sky-tint uppercase no-underline">
+            <Link href={toast.link.href} onClick={onDone} className="flex h-11 shrink-0 items-center rounded-md px-3 text-[15px] font-bold text-sky-tint no-underline">
               {toast.link.label}
             </Link>
           )}
@@ -39,7 +39,7 @@ export function Toast({ toast, onDone }: { toast: ToastMessage | null; onDone: (
                 toast.undo!();
                 onDone();
               }}
-              className="h-11 shrink-0 cursor-pointer rounded-md px-3 text-[15px] font-extrabold tracking-[0.8px] text-sky-tint uppercase"
+              className="h-11 shrink-0 cursor-pointer rounded-md px-3 text-[15px] font-bold text-sky-tint"
             >
               Undo
             </button>

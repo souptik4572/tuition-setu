@@ -18,12 +18,12 @@ import { loadRoster } from "./students/data";
 
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]);
 
-const card = "flex flex-col gap-4 rounded-lg border-2 border-b-4 border-hairline p-5 lg:p-6";
+const card = "flex flex-col gap-4 rounded-lg border-2 border-hairline p-5 lg:p-6";
 
 function Stat({ n, label, lead, className }: { n: number; label: string; lead?: boolean; className?: string }) {
   return (
     <div className={cn("flex flex-col rounded-md px-4 py-3", lead ? "bg-sky-tint text-on-sky-tint" : "bg-field text-ink-strong", className)}>
-      <span className="text-[28px] leading-tight font-extrabold">{n}</span>
+      <span className="text-[26px] leading-tight font-bold lg:text-[34px]">{n}</span>
       <span className={cn("text-[15px]", lead ? "" : "text-muted-foreground")}>{label}</span>
     </div>
   );
@@ -58,7 +58,7 @@ export default async function Home() {
 
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h1 className="text-[28px] leading-[1.2] font-extrabold text-ink-strong lg:font-display lg:text-5xl lg:leading-[1.1] lg:tracking-[-1.2px]">{greeting}</h1>
+            <h1 className="text-[28px] leading-[1.2] font-bold text-ink-strong lg:font-display lg:text-5xl lg:leading-[1.1] lg:tracking-[-1.2px]">{greeting}</h1>
             <StatusPill mode={hosted ? "hosted" : "local"} name={shell.aiName} className="lg:hidden" />
             <p className="hidden text-[17px] text-muted-foreground lg:block">Week of {range}</p>
           </div>
@@ -75,20 +75,20 @@ export default async function Home() {
           <div className="flex flex-col gap-6">
             <Link
               href="/capture"
-              className="flex min-h-26 items-center gap-4 rounded-lg bg-sky px-5 py-5 text-on-sky no-underline shadow-[0_4px_0_0_var(--sky-lip)] transition-[transform,box-shadow] duration-90 active:translate-y-1 active:shadow-none lg:min-h-30 lg:px-6"
+              className="flex min-h-26 items-center gap-4 rounded-lg bg-sky px-5 py-5 text-on-sky no-underline shadow-[0_2px_0_0_var(--sky-lip)] transition-[transform,box-shadow] duration-90 active:translate-y-0.5 active:shadow-none lg:min-h-30 lg:px-6"
             >
               <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-md bg-surface text-ocean">
                 <PenLine className="size-7" strokeWidth={2.4} />
               </span>
               <span className="flex flex-col">
-                <span className="text-[22px] font-extrabold">Type a note</span>
+                <span className="text-[22px] font-bold">Type a note</span>
                 <span className="text-[15px]">English, বাংলা or shorthand</span>
               </span>
             </Link>
 
             <section aria-labelledby="week-title" className={card}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h2 id="week-title" className="text-xl font-extrabold text-ink-strong">
+                <h2 id="week-title" className="text-xl font-bold text-ink-strong">
                   {withNotes.length ? "This week" : "No notes yet this week"}
                 </h2>
                 <span className="text-[15px] text-muted-foreground">
@@ -125,9 +125,9 @@ export default async function Home() {
           </div>
 
           <div className="flex flex-col gap-6">
-            <section aria-labelledby="needs-title" className="flex flex-col overflow-hidden rounded-lg border-2 border-b-4 border-hairline">
+            <section aria-labelledby="needs-title" className="flex flex-col overflow-hidden rounded-lg border-2 border-hairline">
               <div className="flex flex-wrap items-center gap-3 px-5 pt-4 pb-3">
-                <h2 id="needs-title" className="text-xl font-extrabold text-ink-strong">
+                <h2 id="needs-title" className="text-xl font-bold text-ink-strong">
                   <Link href="/needs-you" className="text-ink-strong no-underline">
                     Needs you
                   </Link>
@@ -140,7 +140,7 @@ export default async function Home() {
                 <div className="border-t-2 border-hairline">
                   <ItemRows items={inbox.items.slice(0, 5)} />
                   {n > 5 && (
-                    <Link href="/needs-you" className="flex min-h-12 items-center justify-between border-t-2 border-hairline px-5 text-base font-extrabold text-ocean no-underline">
+                    <Link href="/needs-you" className="flex min-h-12 items-center justify-between border-t-2 border-hairline px-5 text-base font-bold text-ocean no-underline">
                       See all {n}
                       <ChevronRight aria-hidden className="size-5" strokeWidth={2.4} />
                     </Link>
@@ -154,7 +154,7 @@ export default async function Home() {
                 {health.reachable ? <Laptop className="size-6" strokeWidth={2.2} /> : <TriangleAlert className="size-6" strokeWidth={2.2} />}
               </span>
               <span className="flex flex-col">
-                <span className="text-base font-extrabold text-ink-strong">{hosted ? `AI · ${shell.aiName}` : `On your machine · ${shell.aiName}`}</span>
+                <span className="text-base font-bold text-ink-strong">{hosted ? `AI · ${shell.aiName}` : `On your machine · ${shell.aiName}`}</span>
                 <span className={cn("text-[15px]", health.reachable ? "text-ocean" : "text-on-caution")}>{health.reachable ? "AI engine running" : "AI engine is off"}</span>
               </span>
             </section>

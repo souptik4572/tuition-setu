@@ -33,7 +33,7 @@ export async function NeedsYouScreen({ selectedId }: { selectedId?: string }) {
       <div className="mx-auto flex w-full max-w-[1328px] flex-col gap-6 px-4 pt-4 lg:px-6 lg:pt-8">
         <header className={cn("flex flex-col gap-1", selected && "hidden lg:flex")}>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-[40px] leading-[1.1] font-extrabold tracking-[-1px] text-ink-strong lg:text-5xl lg:tracking-[-1.2px]">Needs you</h1>
+            <h1 className="font-display text-[40px] leading-[1.1] font-bold tracking-[-1px] text-ink-strong lg:text-5xl lg:tracking-[-1.2px]">Needs you</h1>
             {n > 0 && <CountChip n={n} word="to check" />}
           </div>
           <p className="text-[17px] text-muted-foreground">Things in your notes I couldn&apos;t place. Nothing is sent until you decide.</p>
@@ -43,7 +43,7 @@ export async function NeedsYouScreen({ selectedId }: { selectedId?: string }) {
             <Link href="/" aria-label="Back to Home" className="-ml-2 flex size-12 items-center justify-center rounded-md text-ink-strong">
               <ArrowLeft aria-hidden className="size-6" strokeWidth={2.4} />
             </Link>
-            <h1 className="flex-1 text-xl font-extrabold text-ink-strong">Needs you</h1>
+            <h1 className="flex-1 text-xl font-bold text-ink-strong">Needs you</h1>
             <CountChip n={n} word="left" />
           </header>
         )}
@@ -54,7 +54,7 @@ export async function NeedsYouScreen({ selectedId }: { selectedId?: string }) {
               <span aria-hidden className="flex size-[72px] items-center justify-center rounded-lg bg-sky-tint text-ocean">
                 <Check className="size-9" strokeWidth={2.6} />
               </span>
-              <h2 className="text-[22px] font-extrabold text-ink-strong">Nothing needs you right now</h2>
+              <h2 className="text-[22px] font-bold text-ink-strong">Nothing needs you right now</h2>
               <p className="max-w-[400px] text-base leading-normal text-muted-foreground">Everything in this week&apos;s notes is placed. New questions show up here.</p>
               <KeyLink href="/" variant="secondary" className="mt-2">
                 Back to Home
@@ -65,8 +65,8 @@ export async function NeedsYouScreen({ selectedId }: { selectedId?: string }) {
         ) : (
           <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
             <div className={cn("flex-col gap-4", selected ? "hidden lg:flex" : "flex")}>
-              <section aria-labelledby="waiting-title" className="flex flex-col overflow-hidden rounded-lg border-2 border-b-4 border-hairline">
-                <h2 id="waiting-title" className="px-4 pt-3.5 pb-2 text-sm font-extrabold tracking-[0.8px] text-ink-strong uppercase">
+              <section aria-labelledby="waiting-title" className="flex flex-col overflow-hidden rounded-lg border-2 border-hairline">
+                <h2 id="waiting-title" className="px-4 pt-3.5 pb-2 text-sm font-bold tracking-[0.8px] text-ink-strong uppercase">
                   Waiting · {n}
                 </h2>
                 <div className="border-t-2 border-hairline">
@@ -90,7 +90,7 @@ export async function NeedsYouScreen({ selectedId }: { selectedId?: string }) {
                 <div className="flex flex-col gap-4 lg:hidden">
                   {n > 1 && (
                     <section aria-labelledby="also-title" className="flex flex-col gap-2">
-                      <h2 id="also-title" className="text-sm font-extrabold tracking-[0.8px] text-ink-strong uppercase">
+                      <h2 id="also-title" className="text-sm font-bold tracking-[0.8px] text-ink-strong uppercase">
                         Also waiting
                       </h2>
                       <div className="overflow-hidden rounded-lg border-2 border-hairline">
