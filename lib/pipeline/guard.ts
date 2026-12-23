@@ -2,9 +2,7 @@ import type { Language } from "@/lib/schemas/common";
 import type { StudentFacts } from "@/lib/schemas/facts";
 import type { GuardIssue, GuardResult } from "@/lib/schemas/guard";
 import { extractNumbers } from "@/lib/util/digits";
-import { normalizeName, wholeWord } from "@/lib/util/text";
-
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+import { namePattern, normalizeName, wholeWord } from "@/lib/util/text";
 
 /**
  * A name as a whole word. Bengali attaches case endings to the name ("তন্ময়ের" = Tanmoy's),
@@ -12,7 +10,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  */
 function nameMatcher(name: string, language: Language): RegExp {
   if (language !== "bn") return wholeWord(name);
-  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escape(name)}(?:ের|এর|-এর|র|কে|দের)?(?![\\p{L}\\p{M}\\p{N}])`, "giu");
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${namePattern(name)}(?:ের|এর|-এর|র|কে|দের)?(?![\\p{L}\\p{M}\\p{N}])`, "giu");
 }
 
 /** Every number written anywhere in the facts: scores, counts, percentages, "Chapter 5" in a topic. */

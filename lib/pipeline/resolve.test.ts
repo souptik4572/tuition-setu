@@ -40,6 +40,14 @@ describe("resolve", () => {
     expect(resolve("  ", roster)).toEqual({ resolution: "unmatched", candidates: [] });
   });
 
+  it("knows a first name when messages use another script, and asks when two share it", () => {
+    const riya = { id: "riya-sen", fullName: "Riya Sen", messageName: "রিয়া", aliases: [] };
+    const arjun = { id: "arjun", fullName: "Arjun Das", messageName: "Arjun", aliases: [] };
+    expect(resolve("Riya", [arjun, riya])).toMatchObject({ resolution: "exact", studentId: "riya-sen" });
+    expect(resolve("Riyu", [arjun, riya]).candidates[0].studentId).toBe("riya-sen");
+    expect(resolve("Riya", [riya, { id: "riya-das", fullName: "Riya Das", messageName: "Riya", aliases: [] }]).resolution).toBe("unmatched");
+  });
+
   it("keeps Bengali names whole: vowel signs are part of the name", () => {
     expect(resolve("তন্ময়", roster)).toMatchObject({ resolution: "exact", studentId: "tanmoy" });
     expect(resolve("তনময়", roster)).toMatchObject({ resolution: "fuzzy", studentId: "tanmoy" });

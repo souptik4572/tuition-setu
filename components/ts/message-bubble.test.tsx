@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Bubble, MessageBubble, segmentMessage } from "./message-bubble";
+import { segmentMessage } from "@/lib/util/segment-message";
+import { Bubble, MessageBubble } from "./message-bubble";
 
 describe("segmentMessage", () => {
   it("renders *bold* without its asterisks", () => {

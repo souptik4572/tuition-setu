@@ -1,10 +1,13 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMember } from "@/lib/db/queries/members";
 import { env } from "@/lib/env";
 import { SESSION_COOKIE, validateSession } from "./local/session";
 import { AuthError, ROLE_RANK, type ActionResult, type Ctx, type Role } from "./types";
+
+/** The phone app has no cookie jar to rely on; it sends the same session token as a header. */
+export const bearerToken = (h: Headers) => /^Bearer (\S+)$/.exec(h.get("authorization") ?? "")?.[1];
 
 /**
  * The signed-in member, checked against the database on every call (§9.2: the proxy only looks
@@ -13,7 +16,7 @@ import { AuthError, ROLE_RANK, type ActionResult, type Ctx, type Role } from "./
 export async function requireMember(minRole: Role = "assistant"): Promise<Ctx> {
   if (env.APP_MODE === "hosted") throw new Error("Hosted sign-in is built in M13 (IMPL §3.1).");
 
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value ?? bearerToken(await headers());
   const session = token ? await validateSession(token) : null;
   if (!session) throw new AuthError("unauthenticated");
 

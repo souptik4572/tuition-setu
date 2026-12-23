@@ -2,7 +2,7 @@
 
 import { ChevronDown, CircleAlert, Clock, Eye, EyeOff, Lock } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
-import { AppMark } from "@/components/ts/app-mark";
+import { Logo } from "@/components/ts/logo";
 import { inputClass } from "@/components/ts/field";
 import { Key, KeyLink } from "@/components/ts/key";
 import { PinPad } from "@/components/ts/pin-pad";
@@ -109,8 +109,7 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
     <div className="flex min-h-dvh flex-col lg:bg-field">
       <header className="hidden border-b-2 border-hairline bg-surface lg:block">
         <div className="mx-auto flex min-h-17.5 max-w-274 items-center gap-2.5 px-4">
-          <AppMark />
-          <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
+          <Logo />
         </div>
       </header>
       <main className="flex flex-1 justify-center px-4 pt-[max(60px,env(safe-area-inset-top))] pb-[max(34px,env(safe-area-inset-bottom))] lg:items-start lg:py-12">
@@ -119,8 +118,7 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
           className="flex w-full max-w-100 flex-col gap-5 lg:max-w-130 lg:gap-5.5 lg:rounded-lg lg:border-2 lg:border-hairline lg:bg-surface lg:p-9"
         >
           <div className="flex items-center justify-center gap-2.5 lg:hidden">
-            <AppMark />
-            <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
+            <Logo />
           </div>
           <div className="flex flex-col items-center gap-1.5 text-center">
             <h1 id="login-title" className="text-[28px] leading-[1.2] font-bold text-ink-strong lg:font-display lg:text-4xl lg:leading-[1.1] lg:tracking-[-0.9px]">

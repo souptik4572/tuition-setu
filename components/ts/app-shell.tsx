@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
-import { AppMark } from "./app-mark";
+import { Logo } from "./logo";
 import { DesktopNav, PhoneNav } from "./nav-links";
 import { StatusPill } from "./status-pill";
 import { ThemeToggle } from "./theme-toggle";
@@ -36,10 +36,7 @@ export function AppShell({ children, aiName, userName, phoneNav = true }: { chil
       )}
       <header className="hidden border-b-2 border-hairline lg:block">
         <div className="mx-auto flex min-h-17.5 max-w-332 flex-wrap items-center gap-x-6 gap-y-3 px-6 py-3">
-          <div className="flex items-center gap-2.5">
-            <AppMark />
-            <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
-          </div>
+          <Logo />
           <DesktopNav />
           <div className="flex items-center gap-3">
             <ThemeToggle />

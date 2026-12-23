@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { AppMark } from "./app-mark";
+import { Logo } from "./logo";
 
 // Phone and Try it join the list once M18 builds them (D-28).
 const STEPS = ["About you", "PIN", "AI check", "Students"];
@@ -12,10 +12,7 @@ export function SetupFrame({ step, children }: { step?: number; children: ReactN
     <div className="flex min-h-dvh flex-col">
       <header className="border-b-2 border-hairline">
         <div className="mx-auto flex min-h-[70px] max-w-[1096px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4">
-          <div className="flex items-center gap-2.5">
-            <AppMark />
-            <span className="font-display text-2xl font-bold tracking-[-0.4px] text-ink-strong">TuitionSetu</span>
-          </div>
+          <Logo />
           {step && (
             <span className="text-[15px] text-muted-foreground">
               Setting up · step {step} of {STEPS.length}

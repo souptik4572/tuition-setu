@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "TuitionSetu",
+    "slug": "tuition-setu",
+    "scheme": "tuitionsetu",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": { "light": "./assets/icon.png", "dark": "./assets/ios-icon-dark.png", "tinted": "./assets/ios-icon-tinted.png" },
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tuitionsetu.app",
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true },
+        "NSLocalNetworkUsageDescription": "TuitionSetu runs on your laptop. The app talks to it over your Wi-Fi."
+      }
+    },
+    "android": {
+      "package": "com.tuitionsetu.app",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#1CB0F6",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 96, "backgroundColor": "#FAF9F5", "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#141413" } }],
+      ["expo-secure-store", { "faceIDPermission": "Unlock TuitionSetu with Face ID." }],
+      ["expo-local-authentication", { "faceIDPermission": "Unlock TuitionSetu with Face ID." }],
+      ["expo-contacts", { "contactsPermission": "Pick a parent from your contacts, so you don't have to type the number." }],
+      ["expo-image-picker", { "cameraPermission": "Take a photo of your register, so TuitionSetu can read it.", "photosPermission": "Pick a photo of your register.", "microphonePermission": "Say your note instead of typing it." }],
+      ["expo-speech-recognition", { "microphonePermission": "Say your note instead of typing it.", "speechRecognitionPermission": "Turn what you say into a note, on this phone." }],
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#1CB0F6" }],
+      "expo-sharing",
+      "@react-native-community/datetimepicker"
+    ]
+  }
+}

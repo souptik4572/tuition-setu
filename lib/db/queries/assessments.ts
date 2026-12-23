@@ -28,6 +28,11 @@ export async function listStudentAssessments(ctx: DbCtx, studentId: string): Pro
   );
 }
 
+/** Every student's, oldest first: the last mark and trend in the roster. */
+export async function listAssessments(ctx: DbCtx): Promise<AssessmentRow[]> {
+  return withDb(ctx, (db) => db.select().from(assessments).where(eq(assessments.workspaceId, ctx.workspaceId)).orderBy(asc(assessments.takenOn), asc(assessments.createdAt)));
+}
+
 export async function updateAssessmentRow(ctx: DbCtx, id: string, patch: Partial<Pick<AssessmentRow, "scored" | "max" | "label">>) {
   return withDb(ctx, async (db) => (await db.update(assessments).set(patch).where(own(assessments, ctx, id)).returning())[0] ?? null);
 }

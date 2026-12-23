@@ -1,18 +1,14 @@
-/** The simplified app icon from Board 1, for sizes under 64px. */
-export function AppMark({ size = 36 }: { size?: number }) {
+/** The app icon. Under 32px use the heavier drawing in app/icon.svg. */
+export function AppMark({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 1024 1024" aria-hidden className="shrink-0 rounded-[25%]">
-      <rect width="1024" height="1024" fill="#0F7391" />
-      <g transform="translate(512 512) scale(0.92) translate(-512 -512)">
-        <rect x="128" y="276" width="290" height="420" rx="56" fill="#FFFFFF" />
-        <path d="M240 420h120M240 520h90" stroke="#0F7391" strokeWidth="44" strokeLinecap="round" fill="none" />
-        <path
-          d="M666 276H836A60 60 0 0 1 896 336V556A60 60 0 0 1 836 616H830L870 696L760 616H666A60 60 0 0 1 606 556V336A60 60 0 0 1 666 276Z"
-          fill="#FFFFFF"
-        />
-        <path d="M670 420h150" stroke="#0F7391" strokeWidth="44" strokeLinecap="round" fill="none" />
-        <path d="M400 572Q512 400 624 572" stroke="#E26D3A" strokeWidth="72" strokeLinecap="round" fill="none" />
-      </g>
+    <svg width={size} height={size} viewBox="0 0 1024 1024" aria-hidden className="shrink-0 rounded-[22.5%]">
+      <rect width="1024" height="1024" fill="#1CB0F6" />
+      <path fill="#FFFFFF" d="M346 346.3H398V644H346ZM626 346.3H678V644H626Z" />
+      <path fill="#FF9600" d="M452 244H572V644H452Z" />
+      <path fill="#141413" d="M180.9 636C220.4 520.4 284.5 355.1 368.1 264.1C390.7 239.5 417.4 217.4 448.2 203.8C468.5 194.9 489.9 190 512 190C534.1 190 555.5 194.9 575.8 203.8C606.6 217.4 633.3 239.5 655.9 264.1C739.5 355.1 803.6 520.4 843.1 636V644H728.7V636C696.7 546.6 640.5 405.6 574.8 335.5C563.1 323 547.9 309.4 532 302.5C525.7 299.8 519 298 512 298C505 298 498.3 299.8 492 302.5C476.1 309.4 460.9 323 449.2 335.5C383.5 405.6 327.3 546.6 295.3 636V644H180.9Z" />
+      <path fill="#FFFFFF" d="M124 714V670C124 651.2 139.2 636 158 636H866C884.8 636 900 651.2 900 670V714ZM124 746H900V794C900 812.8 884.8 828 866 828H158C139.2 828 124 812.8 124 794Z" />
+      <path fill="#FFD9A3" d="M452 636H572L512 742Z" />
+      <path fill="#141413" d="M486.8 697.5H537.2L512 742Z" />
     </svg>
   );
 }

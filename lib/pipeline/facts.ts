@@ -4,7 +4,7 @@ import type { StudentFacts } from "@/lib/schemas/facts";
 /** How far the latest score must move from the earlier average to count as a trend (§S7). */
 export const TREND_DELTA = 8;
 
-const pct = (scored: number, max: number) => Math.round((scored / max) * 100);
+export const pct = (scored: number, max: number) => Math.round((scored / max) * 100);
 
 const union = (lists: string[][]) => {
   const seen = new Set<string>();
@@ -13,6 +13,16 @@ const union = (lists: string[][]) => {
     return key && !seen.has(key) && seen.add(key);
   });
 };
+
+/** §S7: the latest percentage against the average of up to three earlier ones; null with fewer than two of those. */
+export function trendOf(earlier: number[], latest: number) {
+  if (earlier.length < 2) return null;
+  // Rounded first, so the average the model may quote ("58%") is exactly the one the guard allows.
+  const previousAvgPct = Math.round(earlier.reduce((sum, p) => sum + p, 0) / earlier.length);
+  const delta = latest - previousAvgPct;
+  const trend = delta >= TREND_DELTA ? ("improving" as const) : delta <= -TREND_DELTA ? ("declining" as const) : ("steady" as const);
+  return { trend, previousAvgPct };
+}
 
 type Score = { label: string; scored: number; max: number; takenOn: string; cycleId: string };
 
@@ -34,13 +44,11 @@ export function computeFacts(input: {
 
   let trend: StudentFacts["trend"] = "not_enough_data";
   let trendBasis: StudentFacts["trendBasis"];
-  if (latest && earlier.length >= 2) {
-    // Rounded first, so the average the model may quote ("58%") is exactly the one the guard allows.
-    const previousAvgPct = Math.round(earlier.reduce((sum, s) => sum + pct(s.scored, s.max), 0) / earlier.length);
-    const latestPct = pct(latest.scored, latest.max);
-    const delta = latestPct - previousAvgPct;
-    trend = delta >= TREND_DELTA ? "improving" : delta <= -TREND_DELTA ? "declining" : "steady";
-    trendBasis = { previousAvgPct, latestPct };
+  const latestPct = latest && pct(latest.scored, latest.max);
+  const moved = latestPct !== undefined ? trendOf(earlier.map((s) => pct(s.scored, s.max)), latestPct) : null;
+  if (moved && latestPct !== undefined) {
+    trend = moved.trend;
+    trendBasis = { previousAvgPct: moved.previousAvgPct, latestPct };
   }
 
   const withHomework = input.entries.filter((e) => e.homework.status !== "unknown");

@@ -40,6 +40,27 @@ It prints an address such as `http://192.168.1.20:3000`. Open it on a phone on t
 
 The **Phone** page in the app walks through it step by step for iPhone and Android: it shows this laptop's exact address, says whether phones can reach it yet, and covers adding it to the home screen and what to do if it doesn't open.
 
+### The phone app (Android and iPhone)
+
+`mobile/` is a React Native app that uses the same server and database as the web app. On top of what the web app does, it can take spoken notes, read a photo of your register, pick a parent from your contacts, remind you after class, lock with your fingerprint, and save a backup. The AI still runs on the laptop.
+
+You need Node 22+ and, for Android, the Android SDK (`ANDROID_HOME`) and Java 17 or later; for iPhone, a Mac with Xcode. Install the root packages first (`./setup.sh`), because the app shares code from `lib/`.
+
+```bash
+./start.sh --lan            # on the laptop: serves the phone
+cd mobile
+npm install
+npm run android             # or: npm run ios
+```
+
+Open the app, type the address the laptop shows, and enter your PIN. In the Android emulator the laptop is `10.0.2.2:3000`. Checks: `npm run typecheck` and `npm test` in `mobile/`.
+
+Two limits: over your Wi-Fi the app talks to the laptop with plain HTTP, like the browser does, so use a network you trust; and "Say it" listens only where the phone can understand speech by itself (Android 13 or later with that language downloaded, or a recent iPhone). Otherwise it says so and never sends your voice anywhere.
+
+### Put a backup back
+
+A backup is a full copy of the database. Stop TuitionSetu, keep a copy of the current `data/tuition-setu.db`, delete `data/tuition-setu.db-wal` and `data/tuition-setu.db-shm` if they are there, save the backup as `data/tuition-setu.db`, and run `./start.sh`.
+
 ### Choose the AI models
 
 Models are set in `.env.local`. Edit it and restart TuitionSetu; no rebuild is needed. Pull a model first with `ollama pull <name>`.

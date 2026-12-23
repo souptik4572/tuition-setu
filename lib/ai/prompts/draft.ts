@@ -1,5 +1,6 @@
 // SPEC §5.3. v2 adds the "this week" rule: with v1, Gemma called the week "this cycle" / "চক্রে"
 // after the facts' `cycle` key (IMPL M7). Changing the wording means bumping the version.
+import { z } from "zod";
 import type { Language, Tone } from "@/lib/schemas/common";
 import type { StudentFacts } from "@/lib/schemas/facts";
 
@@ -11,12 +12,18 @@ const LANGUAGE: Record<Language, { name: string; script: string }> = {
   hi: { name: "Hindi", script: "Devanagari script" },
 };
 
-export function draftPrompt(input: { facts: StudentFacts; language: Language; tone: Tone }) {
+/** "Rewrite, three ways": what changes from the usual instructions. */
+export const RewriteStyle = z.enum(["shorter", "warmer", "formal"]);
+export type RewriteStyle = z.infer<typeof RewriteStyle>;
+
+export function draftPrompt(input: { facts: StudentFacts; language: Language; tone: Tone; style?: RewriteStyle }) {
+  const tone = input.style === "warmer" ? "very warm, encouraging and personal" : input.style === "formal" ? "formal and respectful" : input.tone;
+  const length = input.style === "shorter" ? "30 to 45 words" : "50 to 110 words";
   const { name, script } = LANGUAGE[input.language];
   const system = `You write the middle part of a short WhatsApp message from a private tutor to a student's parent.
 
 Language: ${name}, written in ${script}. Write only in this language. Write numbers with digits 0-9.
-Tone: ${input.tone}. Length: 50 to 110 words. Plain text, short paragraphs, at most one emoji.
+Tone: ${tone}. Length: ${length}. Plain text, short paragraphs, at most one emoji.
 
 Rules:
 - Use ONLY the FACTS. Every number you write must appear exactly in FACTS.

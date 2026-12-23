@@ -45,6 +45,11 @@ export async function createWorkspaceWithOwner(settings: WorkspaceSettingsData, 
   });
 }
 
+/** Everything in it goes too: members, students, notes, scores, messages and sessions all cascade. */
+export async function deleteWorkspace(ctx: DbCtx): Promise<void> {
+  await withDb(ctx, (db) => db.delete(workspaces).where(eq(workspaces.id, ctx.workspaceId)));
+}
+
 export async function getWorkspace(ctx: DbCtx): Promise<Workspace | null> {
   return withDb(ctx, async (db) => (await db.select().from(workspaces).where(eq(workspaces.id, ctx.workspaceId)))[0] ?? null);
 }

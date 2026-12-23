@@ -15,6 +15,6 @@ export default defineConfig({
     environment: "node",
     env: { DATABASE_PATH: ":memory:" },
     setupFiles: ["./vitest.setup.ts"],
-    exclude: ["node_modules/**", ".next/**"],
+    exclude: ["node_modules/**", ".next/**", "mobile/**"],
   },
 });

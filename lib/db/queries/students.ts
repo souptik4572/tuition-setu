@@ -109,6 +109,15 @@ export async function addNickname(ctx: DbCtx, id: string, nickname: string): Pro
   });
 }
 
+/** Undoing the answer that taught a nickname, so the next note asks again. */
+export async function forgetNickname(ctx: DbCtx, id: string, name: string): Promise<void> {
+  await withDb(ctx, async (db) => {
+    const student = await getStudent(ctx, id);
+    if (!student) return;
+    await db.update(students).set({ aliasesJson: student.aliasesJson.filter((a) => normalizeName(a) !== normalizeName(name)) }).where(own(students, ctx, id));
+  });
+}
+
 /** V7's "Mark fees pending for Riya?" answered yes. */
 export async function setFeesPending(ctx: DbCtx, id: string, pending: boolean): Promise<void> {
   await withDb(ctx, (db) => db.update(students).set({ feesPending: pending }).where(own(students, ctx, id)));

@@ -60,6 +60,15 @@ describe("guard", () => {
     expect(rules(A3, { ...opts, otherNames: ["Riya"] })).toEqual([]);
   });
 
+  it("G2, G3: matches a name whichever way its dotted letters are encoded", () => {
+    const [one, two] = ["\u09b0\u09bf\u09df\u09be", "\u09b0\u09bf\u09af\u09bc\u09be"];
+    for (const [stored, written] of [[one, two], [two, one]]) {
+      const issues = (own: string, other: string) => rules(`${written} ভালো করেছে।`, { ...opts, language: "bn", ownNames: [own], otherNames: [other] });
+      expect(issues(stored, "তন্ময়")).not.toContain("G2:flag");
+      expect(issues("তন্ময়", stored)).toContain("G3:critical");
+    }
+  });
+
   it("G4: wants the parent's language", () => {
     expect(rules(A3, { ...opts, language: "bn", ownNames: ["Riya"] })).toEqual(["G4:flag"]);
   });

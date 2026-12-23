@@ -1,6 +1,6 @@
 import { getProvider, modelFor } from "@/lib/ai";
 import { toAiError } from "@/lib/ai/errors";
-import { DRAFT_PROMPT_VERSION, draftPrompt } from "@/lib/ai/prompts/draft";
+import { DRAFT_PROMPT_VERSION, draftPrompt, RewriteStyle } from "@/lib/ai/prompts/draft";
 import { recordAiRun } from "@/lib/ai/run";
 import { requireMember } from "@/lib/auth/require-member";
 import { AuthError } from "@/lib/auth/types";
@@ -31,8 +31,11 @@ export async function POST(request: Request) {
     if (error instanceof AuthError) return Response.json({ error: error.code }, { status: error.code === "forbidden" ? 403 : 401 });
     throw error;
   }
-  const input = (await request.json().catch(() => null)) as { cycleId?: unknown; studentId?: unknown } | null;
+  const input = (await request.json().catch(() => null)) as { cycleId?: unknown; studentId?: unknown; style?: unknown } | null;
   if (typeof input?.cycleId !== "string" || typeof input.studentId !== "string") return Response.json({ error: "invalid" }, { status: 400 });
+
+  const style = RewriteStyle.optional().safeParse(input.style);
+  if (!style.success) return Response.json({ error: "invalid" }, { status: 400 });
 
   const dc = await loadDraftContext(ctx, input.cycleId, input.studentId);
   if (!dc) return Response.json({ error: "not_found" }, { status: 404 });
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
 
   const provider = getProvider();
   const model = modelFor("draft", dc.workspace.aiConfigJson);
-  const prompt = draftPrompt({ facts: dc.facts, language: dc.student.parentLanguage, tone: dc.workspace.tone });
+  const prompt = draftPrompt({ facts: dc.facts, language: dc.student.parentLanguage, tone: dc.workspace.tone, style: style.data });
   const meta = { task: "draft" as const, provider: provider.name, model, promptVersion: DRAFT_PROMPT_VERSION, inputChars: prompt.user.length };
   const started = Date.now();
   const { stream, usage } = provider.streamText({ task: "draft", model, system: prompt.system, prompt: prompt.user, temperature: 0.4, timeoutMs: 90_000 });

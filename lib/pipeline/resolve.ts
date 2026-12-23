@@ -18,7 +18,8 @@ export function resolve(nameAsWritten: string, roster: RosterEntry[]): Resolutio
   const n = normalizeName(nameAsWritten);
   if (!n) return { resolution: "unmatched", candidates: [] };
 
-  const names = roster.map((s) => ({ s, own: [s.fullName, s.messageName].map(normalizeName), aliases: s.aliases.map(normalizeName) }));
+  // The first name counts by itself: a student written to as "রিয়া" is still "Riya" in the notes.
+  const names = roster.map((s) => ({ s, own: [s.fullName, s.fullName.trim().split(/\s+/)[0], s.messageName].map(normalizeName), aliases: s.aliases.map(normalizeName) }));
   const decide = (hits: RosterEntry[], resolution: "exact" | "alias"): Resolution | null => {
     if (hits.length === 1) return { resolution, studentId: hits[0].id, candidates: [{ studentId: hits[0].id, distance: 0 }] };
     if (hits.length > 1) return { resolution: "unmatched", candidates: hits.slice(0, 3).map((s) => ({ studentId: s.id, distance: 0 })) };

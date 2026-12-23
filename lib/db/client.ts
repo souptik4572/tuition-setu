@@ -46,3 +46,18 @@ export async function withDb<T>(ctx: DbCtx, fn: (db: Db) => Promise<T>): Promise
     }
   });
 }
+
+/** A consistent copy of the whole SQLite file (§7.2), taken between transactions. */
+export async function databaseCopy(): Promise<Buffer> {
+  const { client } = await localDb();
+  return exclusive(async () => client.serialize());
+}
+
+/** After "Delete everything": SQLite only marks deleted pages as free, so the file is rewritten without them. */
+export async function forgetDeleted(): Promise<void> {
+  const { client } = await localDb();
+  await exclusive(async () => {
+    client.exec("VACUUM");
+    client.pragma("wal_checkpoint(TRUNCATE)");
+  });
+}

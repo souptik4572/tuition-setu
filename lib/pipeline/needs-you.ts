@@ -20,7 +20,7 @@ export type NeedsYouItem = {
   href: string;
   at: string;
   quote: string | null;
-  note: { id: string; day: string; batch: string | null };
+  note: { id: string; day: string; classDate: string; batch: string | null };
   /** As written in the note, or the student's message name once known. */
   name: string;
   studentId: string | null;
@@ -96,7 +96,7 @@ export function buildNeedsYou(input: { entries: Entry[]; notes: Note[]; students
       href: `/needs-you/${entry.id}`,
       at: entry.createdAt,
       quote,
-      note: { id: note.id, day: formatDay(note.classDate), batch: note.batch },
+      note: { id: note.id, day: formatDay(note.classDate), classDate: note.classDate, batch: note.batch },
       name,
       studentId: entry.studentId,
       candidates,
@@ -115,7 +115,7 @@ export function buildNeedsYou(input: { entries: Entry[]; notes: Note[]; students
       href: `/capture/${newest.id}`,
       at: newest.createdAt,
       quote: null,
-      note: { id: newest.id, day: formatDay(newest.classDate), batch: newest.batch },
+      note: { id: newest.id, day: formatDay(newest.classDate), classDate: newest.classDate, batch: newest.batch },
       name: "",
       studentId: null,
       candidates: [],

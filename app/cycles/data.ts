@@ -9,7 +9,7 @@ import { loadDraftContext } from "@/lib/pipeline/draft";
 import { weekStatus, type WeekStatus } from "@/lib/pipeline/week-status";
 import type { Language } from "@/lib/schemas/common";
 import type { StudentFacts } from "@/lib/schemas/facts";
-import type { GuardResult } from "@/lib/schemas/guard";
+import type { GuardIssue, GuardResult } from "@/lib/schemas/guard";
 import { formatDay, formatDayTime, formatRange } from "@/lib/util/dates";
 
 export type ReviewRow = {
@@ -19,6 +19,10 @@ export type ReviewRow = {
   classGrade: string;
   language: Language;
   chip: WeekStatus;
+  parentName: string | null;
+  sentAt: string | null;
+  /** The first thing the number check stopped on. */
+  issue: GuardIssue["rule"] | null;
   /** Has confirmed notes and no live draft, or an out-of-date one: "Write updates" writes it. */
   canWrite: boolean;
 };
@@ -40,7 +44,7 @@ export type ReviewDetail = {
     sentAt: string | null;
   } | null;
   facts: StudentFacts | null;
-  sources: { quote: string; day: string }[];
+  sources: { quote: string; day: string; classDate: string; noteId: string }[];
 };
 
 /** The weekly review (D3, M6–M8): every active student's state this week, and the selected student's update. */
@@ -60,6 +64,9 @@ export async function loadReview(ctx: DbCtx, cycleId: string, selectedId: string
       classGrade: s.classGrade,
       language: s.parentLanguage,
       chip: weekStatus(draft?.status, mine),
+      parentName: s.parentName,
+      sentAt: draft?.sentAt ?? null,
+      issue: draft?.guardJson?.issues.find((i) => i.severity !== "warning")?.rule ?? null,
       canWrite: confirmed && (!draft || draft.status === "stale"),
     };
   });
@@ -75,7 +82,7 @@ export async function loadReview(ctx: DbCtx, cycleId: string, selectedId: string
   const student = students.find((s) => s.id === (selectedId ?? fallback?.id));
   if (student) {
     const draft = drafts.get(student.id) ?? null;
-    const noteDays = new Map(notes.map((n) => [n.id, formatDay(n.classDate)]));
+    const classDates = new Map(notes.map((n) => [n.id, n.classDate]));
     const mine = entries.filter((e) => e.studentId === student.id && e.resolution !== "ignored");
     const confirmed = mine.filter((e) => e.confirmedAt);
     const body = draft ? (draft.bodyFinal ?? draft.bodyModel) : "";
@@ -98,9 +105,12 @@ export async function loadReview(ctx: DbCtx, cycleId: string, selectedId: string
         sentAt: draft.sentAt ? formatDayTime(draft.sentAt, timezone) : null,
       },
       facts,
-      sources: confirmed.map((e) => ({ quote: e.payloadJson.source_span, day: noteDays.get(e.noteInputId) ?? "" })),
+      sources: confirmed.map((e) => {
+        const classDate = classDates.get(e.noteInputId)!;
+        return { quote: e.payloadJson.source_span, day: formatDay(classDate), classDate, noteId: e.noteInputId };
+      }),
     };
   }
 
-  return { cycle: { id: cycle.id, status: cycle.status, range: formatRange(cycle.startsOn, cycle.endsOn) }, rows, sent, skipped, notDone: notDone.map((r) => r.messageName), detail, chosen: !!selectedId };
+  return { cycle: { id: cycle.id, status: cycle.status, startsOn: cycle.startsOn, endsOn: cycle.endsOn, range: formatRange(cycle.startsOn, cycle.endsOn) }, rows, sent, skipped, notDone: notDone.map((r) => r.messageName), detail, chosen: !!selectedId };
 }

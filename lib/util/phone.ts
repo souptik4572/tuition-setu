@@ -29,7 +29,8 @@ export function normalizePhone(input: string): PhoneResult {
     // `country` is empty for numbers that are possible but not assigned (UK drama numbers, say);
     // the calling code's main country is still the right label.
     const region = pn.country ?? pn.getPossibleCountries()[0];
-    const country = region ? new Intl.DisplayNames(["en"], { type: "region" }).of(region) : undefined;
+    // The phone app's engine has no Intl.DisplayNames.
+    const country = region && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }).of(region) : undefined;
     return { ok: true, digits, display: pn.formatInternational(), international: true, tidied: false, country };
   }
 

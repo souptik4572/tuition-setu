@@ -11,6 +11,7 @@ import { archiveStudent, createStudent, deleteStudent, restoreStudent, updateStu
 
 const jar = new Map<string, string>();
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
   cookies: async () => ({ get: (name: string) => (jar.has(name) ? { name, value: jar.get(name) } : undefined) }),
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));

@@ -53,10 +53,13 @@ export async function signIn(member: { workspaceId: string; memberId: string }):
   });
 }
 
+/** Ends the session a token belongs to. */
+export const endSession = (token: string) => revokeSessionByTokenHash(hashToken(token));
+
 /** Signs this device out. Server Actions only. */
 export async function signOut(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) await revokeSessionByTokenHash(hashToken(token));
+  if (token) await endSession(token);
   jar.delete(SESSION_COOKIE);
 }
