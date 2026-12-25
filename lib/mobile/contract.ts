@@ -16,7 +16,8 @@ import type { TranscriptionResult } from "@/lib/schemas/transcription";
 
 export type { ActionResult, ExtractedEntry, GuardIssue, GuardResult, Language, NoteInput, Role, Secret, SetupProfile, StudentFacts, StudentInput, Tone, TranscriptionResult, WeekStatus };
 
-export type Hello = { setUp: boolean; firstName: string | null; kind: "pin" | "passphrase"; lockedForMs: number };
+/** `cloud` names the AI company that reads the notes, "OpenAI" or "Anthropic"; null when the AI is the tutor's own. */
+export type Hello = { cloud: string | null; setUp: boolean; firstName: string | null; kind: "pin" | "passphrase"; lockedForMs: number };
 export type LoginFailure = { ok: false; triesLeft: number } | { ok: false; lockedForMs: number };
 
 export type Me = {
@@ -34,7 +35,7 @@ export type Me = {
   lastBackupAt: string | null;
 };
 
-export type AiStatus = { reachable: boolean; loopback: boolean; model: string };
+export type AiStatus = { reachable: boolean; loopback: boolean; cloud: string | null; model: string };
 
 export type AiErrorCode = "timeout" | "invalid_json" | "schema_mismatch" | "provider_unreachable" | "model_missing" | "quota" | "cancelled" | "provider_error";
 export type AiCheck = AiStatus & {
@@ -102,6 +103,7 @@ export type NoteDetail = {
   lines: NoteLine[];
   alternate: { name: string; faster: boolean } | null;
   readingModel: string;
+  cloud: string | null;
   /** A finished week's notes can't be changed. */
   weekOpen: boolean;
   /** For the bridge: students with notes this week, and how many of them are new with this note. */

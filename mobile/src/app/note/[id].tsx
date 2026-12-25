@@ -20,6 +20,7 @@ import { font, useColors } from "~/theme";
 
 const JUST_NOW_MS = 10 * 60_000;
 const ENGINE = ["provider_unreachable", "model_missing"];
+const NO_ANSWER = ["timeout", "quota", "provider_error"];
 
 export default function Note() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -65,7 +66,8 @@ function Failed({ note, refetch, done }: Props) {
   const [text, setText] = useState<string | null>(null);
   const code = note.errorCode;
   const engine = ENGINE.includes(code ?? "");
-  const why = code === "timeout" ? w.note.timeout : code === "model_missing" ? w.note.modelMissing(note.readingModel) : code === "provider_unreachable" ? w.note.engineOff : w.note.unclear;
+  const local = code === "timeout" ? w.note.timeout : code === "model_missing" ? w.note.modelMissing(note.readingModel) : code === "provider_unreachable" ? w.note.engineOff : w.note.unclear;
+  const why = !note.cloud ? local : code === "provider_unreachable" ? w.note.cloudOff(note.cloud) : code === "model_missing" ? w.note.cloudModel(note.cloud, note.readingModel) : NO_ANSWER.includes(code ?? "") ? w.note.cloudBusy(note.cloud) : w.note.unclear;
   const retry = (alternate: boolean) =>
     void act(async () => {
       await retryNote(note.id, alternate);

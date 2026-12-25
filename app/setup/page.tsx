@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
+import { cloudName } from "@/lib/ai";
 import { hasWorkspace } from "@/lib/db/queries/workspaces";
 import { env } from "@/lib/env";
 import { SetupWizard } from "./setup-wizard";
@@ -13,5 +14,5 @@ export default async function SetupPage() {
   // better-sqlite3 answers synchronously, so without this Next would render the page once, at build time.
   await connection();
   if (await hasWorkspace()) redirect("/login");
-  return <SetupWizard />;
+  return <SetupWizard cloud={cloudName()} />;
 }

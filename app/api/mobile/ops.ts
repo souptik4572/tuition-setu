@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { loadReview } from "@/app/cycles/data";
 import { loadShell } from "@/app/shell";
 import { loadRoster } from "@/app/students/data";
-import { configuredModel, modelFor, qualityDraftModel } from "@/lib/ai";
+import { cloudName, configuredModel, modelFor, qualityDraftModel } from "@/lib/ai";
 import { alternateModel, getHealth } from "@/lib/ai/health";
 import { createSession, endSession } from "@/lib/auth/local/session";
 import { clientIp, pauseLeft } from "@/lib/auth/local/rate-limit";
@@ -71,7 +71,7 @@ async function activeRoster(ctx: Ctx, timezone: string) {
 export const ops: MobileApi = {
   async hello() {
     const owner = await getLocalOwner();
-    return { setUp: !!owner, firstName: owner?.displayName.trim().split(/\s+/)[0] ?? null, kind: owner?.pinKind ?? "pin", lockedForMs: pauseLeft(clientIp(await headers())) };
+    return { cloud: cloudName(), setUp: !!owner, firstName: owner?.displayName.trim().split(/\s+/)[0] ?? null, kind: owner?.pinKind ?? "pin", lockedForMs: pauseLeft(clientIp(await headers())) };
   },
   async login(secret) {
     const result = await checkSecret(secret);
@@ -99,7 +99,7 @@ export const ops: MobileApi = {
     return {
       day: todayIn(me.timezone),
       me,
-      ai: { reachable: health.reachable, loopback: health.loopback, model: modelFor("draft", aiConfig) },
+      ai: { reachable: health.reachable, loopback: health.loopback, cloud: health.cloud, model: modelFor("draft", aiConfig) },
       students: roster.active,
       questions: inbox.items.map(question),
       cycleId: inbox.cycle?.id ?? null,
@@ -142,6 +142,7 @@ export const ops: MobileApi = {
       })),
       alternate: note.status === "failed" && !engineOff ? await alternateModel(workspace?.aiConfigJson) : null,
       readingModel: modelFor("extract", workspace?.aiConfigJson),
+      cloud: cloudName(),
       weekOpen: cycle?.status !== "completed",
       week: { total: active.length, done: byStudent.length, fresh: byStudent.filter((mine) => mine.every((e) => e.noteInputId === id)).length },
     };
@@ -271,6 +272,7 @@ export const ops: MobileApi = {
     return {
       reachable: health.reachable,
       loopback: health.loopback,
+      cloud: health.cloud,
       model: modelFor("draft", aiConfig),
       ramGb: health.ramGb,
       models: health.models,

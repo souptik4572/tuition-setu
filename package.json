@@ -12,6 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
+    "db:hosted:generate": "drizzle-kit generate --config drizzle.pg.config.ts",
+    "db:hosted:migrate": "tsx --conditions=react-server scripts/migrate-hosted.ts",
+    "check:rls": "tsx --conditions=react-server scripts/check-rls.ts",
     "db:migrate": "tsx --conditions=react-server scripts/migrate.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "reset-pin": "tsx --conditions=react-server scripts/reset-pin.ts",
@@ -20,6 +23,7 @@
     "eval": "tsx --conditions=react-server evals/run.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "better-sqlite3": "^13.0.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
@@ -29,6 +33,7 @@
     "next": "16.4.1",
     "ollama": "^0.6.4",
     "openai": "^7.34.0",
+    "postgres": "^4.3.0",
     "radix-ui": "^1.8.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -37,6 +42,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@tailwindcss/turbopack": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

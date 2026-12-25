@@ -73,7 +73,7 @@ A home tutor with 20–40 students should send each parent a short weekly update
 |---|---|---|---|
 | D1 | One Next.js + TypeScript app (App Router, server-rendered). Server Actions and Route Handlers are the backend. No separate service. | Fewest moving parts; one process; one language | Never for v1 |
 | D2 | One data-access layer with two backends: a SQLite file via Drizzle (`better-sqlite3`) in local mode; Supabase Postgres via Drizzle (`postgres` driver) in hosted mode | Local: zero config, one-file backup, data stays on the laptop. Hosted: managed Postgres, backups, row-level security | — |
-| D3 | Open-weight models only. Local version: Ollama on the laptop. Hosted version: an OpenAI-compatible endpoint serving an open-weight model, later our own inference server (§19.8) | Privacy is the product; ₹0 marginal inference cost locally | — |
+| D3 | Local version: an open-weight model through Ollama on the laptop, by default. Hosted version: OpenAI or Anthropic (§19.8). Either can also be chosen locally with `AI_PROVIDER`. *Changed 25 Dec 2026; it was open-weight models only* | Local: privacy is the product, and ₹0 marginal inference cost. Hosted: no inference server to run | — |
 | D4 | Phone access = the same web app over the home LAN, not a native app. Camera via `<input type="file" capture>` | No app-store delay; works over plain HTTP | Adoption proves the need → native app with on-device model (§17) |
 | D5 | The model never does arithmetic, never decides which student a note belongs to, and never writes fee lines, greetings or sign-offs | These must be exactly right; code is deterministic and testable | — |
 | D6 | A human approves every message; the app never sends on its own | Trust; WhatsApp automation is out of scope | — |
@@ -541,7 +541,8 @@ Tone: {tone}. Length: 50 to 110 words. Plain text, short paragraphs, at most one
 
 Rules:
 - Use ONLY the FACTS. Every number you write must appear exactly in FACTS.
-- Cover: what was studied; one specific strength; if there is a concern, describe it kindly with one practical thing the parent can do at home; test results if any; the trend if it is not "not_enough_data".
+- Cover: what was studied; that the student was absent or late, if they were; if there is a concern, describe it kindly with one practical thing the parent can do at home; test results if any; the trend if it is not "not_enough_data".
+- Praise only what FACTS show: something good in "strengths" or "remarks", homework done, or an improving trend. If they show none of these, do not praise at all. Never guess a strength from a score or a topic.
 - Call the student "{studentName}" exactly as written here.
 - Do NOT write a greeting or a sign-off — they are added separately.
 - Do NOT mention fees or payments. Do NOT mention or compare with any other student.
@@ -744,7 +745,7 @@ In local mode, "first login" means a **PIN on this laptop**; there is no cloud a
 | Register photos | `data/uploads/` | Transcript confirmed (default) or student/all-data deletion |
 | AI run telemetry | SQLite `ai_runs` | 90 days (P1 pruning) — contains no content |
 | Server logs | Terminal only | Process lifetime — ids, durations and error codes only, never note or message text |
-| **Hosted mode:** all of the above | Supabase Postgres and a private Storage bucket, India (Mumbai) region | Same rules; deletions also remove Storage objects (§19.10) |
+| **Hosted mode:** all of the above | Supabase Postgres and a private Storage bucket, Ireland region | Same rules; deletions also remove Storage objects (§19.10) |
 
 Principles:
 
@@ -857,7 +858,11 @@ Latency figures are **targets** to be measured on the development laptop with th
 
 ```bash
 APP_MODE=local                        # local | hosted (§19)
-AI_PROVIDER=ollama                    # ollama | openai-compatible
+AI_PROVIDER=ollama                    # ollama | openai | anthropic | openai-compatible
+OPENAI_API_KEY=                       # AI_PROVIDER=openai
+OPENAI_MODEL=gpt-6-luna
+ANTHROPIC_API_KEY=                    # AI_PROVIDER=anthropic
+ANTHROPIC_MODEL=claude-haiku-5-5
 OLLAMA_HOST=http://127.0.0.1:11434
 MODEL_EXTRACT=<decided by eval>
 MODEL_DRAFT=<decided by eval>
@@ -891,7 +896,7 @@ Models chosen in Settings override the environment defaults (stored in `workspac
 | `./start.sh [--lan]` | Starts the local version; `--lan` binds to Wi-Fi and prints the phone address |
 | `setup.ps1` / `start.ps1` | Windows equivalents (P1) |
 | `setup` | Migrate the database, check Ollama, print next steps |
-| `db:hosted:migrate` | Applies `supabase/migrations` to the hosted project with the Supabase CLI |
+| `db:hosted:migrate` | Applies `supabase/migrations` to the hosted project in `DATABASE_URL` |
 | `check:rls` | Fails if any `public` table has row-level security off (CI) |
 | `check:bundle` | Fails if the secret key's prefix appears in the client bundle (CI) |
 | `db:generate`, `db:migrate`, `db:seed` | Drizzle migrations; demo seed |
@@ -927,7 +932,7 @@ tuition-setu/
 ├─ evals/        fixtures/  run.ts  results/
 ├─ scripts/      setup.ts  reset-pin.ts  seed.ts
 ├─ drizzle/      migrations (SQLite)
-├─ supabase/     migrations/ (Postgres tables, RLS policies, functions)  tests/ (pgTAP)
+├─ supabase/     migrations/ (Postgres tables, RLS policies, functions)  ca.crt (Supabase's root certificate)
 └─ data/         (git-ignored) tuition-setu.db  uploads/
 ```
 
@@ -963,7 +968,7 @@ Supported: macOS and Linux via `setup.sh` (P0); Windows via `setup.ps1` (P1). Ea
 | Evals | §11.3 against real models | P0 |
 | Manual QA checklist | Setup on a clean machine; PIN lockout; phone over LAN (Android + iPhone); camera capture opens the rear camera; `wa.me` opens WhatsApp with the text; Bengali and Hindi render correctly in preview and in WhatsApp; Ollama stopped mid-review; delete a student removes their history; `./setup.sh` on a fresh clone on clean macOS and Linux; hosted sign-up with a never-used email address, on desktop and on a phone; hosted quotas show a friendly message when reached | P0 |
 | Authorization (both modes) | `requireMember()` rejects missing sessions, removed members and roles below the minimum; queries never cross `workspace_id` | P0 |
-| Row-level security (hosted) | pgTAP via `supabase test db`: isolation between two workspaces for every table, owner vs assistant checks, last-owner protection (P0); every row of the §19.5 matrix and the photo bucket (P1) | P0 / P1 |
+| Row-level security (hosted) | `lib/db/hosted.test.ts`, part of `npm test` (in-process Postgres, no Docker): isolation between two workspaces for every table, owner vs assistant checks, last-owner protection (P0); every row of the §19.5 matrix and the photo bucket (P1) | P0 / P1 |
 | End-to-end (Playwright) | Setup → note → draft → approve | P2 |
 
 ---
@@ -998,9 +1003,9 @@ Estimates in hours.
 |---|---|---|
 | 1 | Facts (S7) + streaming draft (S8) + guard (S9) + assemble (S10) | 1.75 |
 | 2 | Weekly review screen: bubbles, highlights, edit/approve/skip, `wa.me`, mark sent, complete cycle | 1.75 |
-| 3 | Hosted database: Supabase project (Mumbai), Postgres migration, RLS helper and policies for every table, `check:rls` | 1.25 |
+| 3 | Hosted database: Supabase project (Ireland), Postgres migration, RLS helper and policies for every table, `check:rls` | 1.25 |
 | 4 | Hosted auth: `@supabase/ssr`, email-code sign-in with custom SMTP, onboarding (privacy notice → workspace → sample students), Supabase `requireMember()` adapter | 1.5 |
-| 5 | pgTAP isolation tests (two workspaces) + owner vs assistant checks | 0.5 |
+| 5 | Isolation tests (two workspaces) + owner vs assistant checks | 0.5 |
 | 6 | Deploy the hosted version: host, inference endpoint, quotas, preview banner; mobile layout pass on a real phone | 1.0 |
 | 7 | First-user session with a real tutor on the local version (one real week of notes) | 1.0 |
 | 8 | Record the demo (both versions) and write the DEV post | 2.0 |
@@ -1036,7 +1041,7 @@ See §19.13.
 |---|---|---|
 | How | Open the app URL → sign up with an email code → "Load sample students" | `git clone` → `./setup.sh` → `./start.sh` |
 | Time to first draft | About 2 minutes | About 15 minutes, plus model download |
-| Data | Supabase (Mumbai); visitors are asked to use fictional data | Never leaves the laptop |
+| Data | Supabase (Ireland); visitors are asked to use fictional data | Never leaves the laptop |
 | AI | Open-weight model on a hosted endpoint | Open-weight model via Ollama on the laptop |
 
 Hosting on Render or DigitalOcean, and serving it on a free .tech domain, also enter those partner categories.
@@ -1092,7 +1097,7 @@ Hosted mode is for tutors who want to use their phone without keeping a laptop o
 
 | | Local mode | Hosted mode |
 |---|---|---|
-| Data lives | SQLite file on the tutor's laptop | Supabase Postgres, India (Mumbai) region |
+| Data lives | SQLite file on the tutor's laptop | Supabase Postgres, Ireland region |
 | Photos | `data/uploads/` on the laptop | Private Supabase Storage bucket |
 | Sign-in | Local PIN | Supabase Auth accounts |
 | Who uses it | One tutor | Many workspaces; several members per workspace, each with a role |
@@ -1122,7 +1127,7 @@ Hosted mode is for tutors who want to use their phone without keeping a laptop o
 | Database | Drizzle + `better-sqlite3` | Drizzle + `postgres` driver through the Supabase connection pooler |
 | Authentication | PIN + `sessions` table (§9) | Supabase Auth via `@supabase/ssr` |
 | Files | Local filesystem | Supabase Storage |
-| AI | `OllamaProvider` → the laptop | `OpenAICompatibleProvider` → hosted open-weight endpoint (§19.8) |
+| AI | `OllamaProvider` → the laptop | `OpenAICompatibleProvider` → OpenAI, or `AnthropicProvider` → Anthropic (§19.8) |
 
 The interfaces live in `lib/db`, `lib/auth`, `lib/storage` and `lib/ai`. No page, action or pipeline step imports an adapter directly. The SQLite adapter is loaded with a dynamic import only when `APP_MODE=local`, so hosted builds never load the native `better-sqlite3` module.
 
@@ -1145,7 +1150,7 @@ The interfaces live in `lib/db`, `lib/auth`, `lib/storage` and `lib/ai`. No page
 ### 19.4 Hosted journey (replaces local Stages A–C; D–F unchanged)
 
 1. **Sign up** with an email code or Google.
-2. **Privacy notice:** where data is stored (Supabase, Mumbai region), that AI runs on TuitionSetu's own servers, who can see the data, and how to delete it. Must be accepted to continue; acceptance is recorded in `audit_events`.
+2. **Privacy notice:** where data is stored (Supabase, Ireland region), that AI runs on TuitionSetu's own servers, who can see the data, and how to delete it. Must be accepted to continue; acceptance is recorded in `audit_events`.
 3. **Create a workspace:** name ("Mita's Tuition"), timezone, default language, tone, report day. The creator becomes its `owner`. One database function writes the workspace and the owner membership in the same transaction.
 4. **Profile:** display name and message signature, per member, so each teacher signs their own messages.
 5. **Add students**: **Load sample students** (P0, §19.14), add your own (P0), or **Import from your laptop** (P1, §19.11).
@@ -1262,7 +1267,8 @@ Rules:
 
 ### 19.8 AI in hosted mode
 
-- **Hackathon (P0):** an OpenAI-compatible endpoint serving an open-weight model. Options: a DigitalOcean GPU Droplet running Ollama or a 1-Click model (also enters the DigitalOcean category), or a serverless inference service, as long as the model it serves is open-weight. The provider is named in the privacy notice, and visitors are asked to use fictional data (§19.14).
+- **Now (P0):** OpenAI or Anthropic, chosen with `AI_PROVIDER`, using our key on the server. The privacy notice names the company and says what it is sent: notes, register photos and students' names, classes, marks and standing notes, never parents' names or numbers unless a note contains them.
+- **Still supported:** any OpenAI-compatible endpoint serving an open-weight model (`AI_PROVIDER=openai-compatible`).
 - **Later (P2):** our own inference server (Ollama or vLLM on a GPU machine in the same region), reachable only from the app servers through a private network or firewall rule, so no student data goes to a third-party AI company.
 - The pipeline, guards and metadata-only `ai_runs` logging are unchanged.
 
@@ -1284,7 +1290,7 @@ A build step searches the client bundle (`.next/static`) for the secret key's pr
 
 | Area | Decision |
 |---|---|
-| Region | Supabase project in India (Mumbai); app server and inference endpoint in or near India where the provider allows |
+| Region | Supabase project in Ireland (`eu-west-1`) for now; app server close to it, because every query is a round trip. A project can't change region: moving to Mumbai later means a new project and copying the data |
 | In transit and at rest | TLS everywhere; Supabase encrypts data at rest |
 | Backups | Supabase managed backups for the plan in use; point-in-time recovery where the plan allows |
 | Audit | `audit_events` records privacy acceptance, approvals, sends, guard overrides, exports, deletions, invitations and role changes |
@@ -1304,7 +1310,7 @@ A build step searches the client bundle (`.next/static`) for the secret key's pr
 - Two Drizzle schema files with identical table and column names: `lib/db/schema.sqlite.ts` and `lib/db/schema.pg.ts`.
 - Type map: UUID text → `uuid`; ISO-8601 text → `timestamptz`; JSON text → `jsonb`; integer booleans → `boolean`; scores `real` → `numeric(6,2)`.
 - Queries in `lib/db/queries/` use only features both databases support; anything database-specific stays inside its adapter.
-- Hosted migrations live in `supabase/migrations/`: table DDL generated by `drizzle-kit` for Postgres, followed by hand-written SQL for RLS policies, helper functions and triggers, applied with the Supabase CLI.
+- Hosted migrations live in `supabase/migrations/`: table DDL generated by `drizzle-kit` for Postgres, followed by hand-written SQL for RLS policies, helper functions and triggers, applied with `npm run db:hosted:migrate`.
 
 ### 19.13 Hosted version — Definition of Done
 
@@ -1312,10 +1318,10 @@ For the hackathon (P0):
 
 - [ ] Public sign-up works with a never-used email address (custom SMTP delivers the code)
 - [ ] New visitor → privacy notice → workspace → sample students → first draft in under 5 minutes, on desktop and on a phone
-- [ ] RLS enabled on every table; `check:rls` passes
-- [ ] pgTAP: a member of workspace A can't read, insert, update or delete anything in workspace B, for every table
+- [x] RLS enabled on every table; `check:rls` passes
+- [x] Tested: a member of workspace A can't read, insert, update or delete anything in workspace B, for every table
 - [ ] Owner vs assistant checks tested at both the app and RLS layers
-- [ ] Last-owner protection tested
+- [x] Last-owner protection tested
 - [ ] Secret key absent from the client bundle (`check:bundle`)
 - [ ] Privacy notice shown at sign-up and its acceptance recorded
 - [ ] AI quotas enforced and the preview banner shown
@@ -1332,7 +1338,7 @@ Later (P1/P2):
 | Topic | Decision |
 |---|---|
 | Address | The host's default domain, or a free .tech domain from the Hacktoberfest promos (also a partner category) |
-| Hosting | A Node server host (Render, DigitalOcean App Platform or Vercel), in or near India to sit close to the Mumbai database |
+| Hosting | A Node server host (Render, DigitalOcean App Platform or Vercel), in or near Ireland to sit close to the database |
 | Preview banner | With `PREVIEW_INSTANCE=true`, every page shows: "Preview — please use sample or fictional student data. This instance may be reset after the hackathon." The privacy notice repeats it |
 | Sample data | Onboarding offers **Load sample students**: 6 fictional students with two weeks of notes and scores, so a visitor sees a real draft within a minute |
 | Quotas | Protect the inference budget: 30 drafts per member per hour; 150 AI calls per workspace per day; 50 students per workspace; 3 workspaces per account. Counted from `ai_runs` on the server; reaching a limit shows a friendly message, never an error page |
@@ -1341,12 +1347,12 @@ Later (P1/P2):
 
 **Deploy checklist**
 
-1. Create the Supabase project in the Mumbai region.
+1. Create the Supabase project in Ireland (`eu-west-1`).
 2. `npm run db:hosted:migrate` (tables, RLS policies, helper functions, triggers).
 3. Auth settings: site URL and redirect URLs; sign-in email template with `{{ .Token }}`; custom SMTP; Google provider (P1); CAPTCHA (P1).
 4. Private `register-photos` bucket and its policies (P1, with photo capture).
 5. Set the hosting environment variables (§19.9) with `APP_MODE=hosted` and `PREVIEW_INSTANCE=true`.
-6. Deploy, then run `check:rls` and the pgTAP suite against the live project.
+6. Deploy, then run `check:rls` and `lib/db/hosted.test.ts` (with `TEST_DATABASE_URL`) against the live project.
 7. Sign up with a fresh email address from a phone and go from sign-up to first draft.
 
 ---

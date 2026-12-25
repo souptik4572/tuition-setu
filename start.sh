@@ -46,15 +46,18 @@ if [ -n "$(find app components lib proxy.ts instrumentation.ts instrumentation-n
 fi
 
 # The AI engine: started here if it's installed but not running, so "open TuitionSetu" is all it takes (§4.3).
-OLLAMA_URL=$(env_value OLLAMA_HOST)
-OLLAMA_URL=${OLLAMA_URL:-http://127.0.0.1:11434}
-ollama_up() { curl -sf "$OLLAMA_URL/api/version" >/dev/null 2>&1; }
-if ! ollama_up && command -v ollama >/dev/null 2>&1; then
-  echo "Starting the AI engine…"
-  (ollama serve >/dev/null 2>&1 &)
-  for _ in $(seq 1 20); do ollama_up && break; sleep 0.5; done
+AI_PROVIDER=$(env_value AI_PROVIDER)
+if [ "$AI_PROVIDER" != openai ] && [ "$AI_PROVIDER" != anthropic ]; then
+  OLLAMA_URL=$(env_value OLLAMA_HOST)
+  OLLAMA_URL=${OLLAMA_URL:-http://127.0.0.1:11434}
+  ollama_up() { curl -sf "$OLLAMA_URL/api/version" >/dev/null 2>&1; }
+  if ! ollama_up && command -v ollama >/dev/null 2>&1; then
+    echo "Starting the AI engine…"
+    (ollama serve >/dev/null 2>&1 &)
+    for _ in $(seq 1 20); do ollama_up && break; sleep 0.5; done
+  fi
+  ollama_up || echo "The AI engine isn't running. Notes are still saved and are read once you open the Ollama app."
 fi
-ollama_up || echo "The AI engine isn't running. Notes are still saved and are read once you open the Ollama app."
 
 if [ "$LAN" = 1 ]; then
   HOST=0.0.0.0

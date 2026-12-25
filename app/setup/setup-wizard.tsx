@@ -72,7 +72,7 @@ const START: SetupProfile = {
   includeFeeReminders: false,
 };
 
-export function SetupWizard() {
+export function SetupWizard({ cloud }: { cloud: string | null }) {
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [profile, setProfile] = useState(START);
   const [secret, setSecret] = useState<PinSetterValue>(EMPTY_PIN_SETTER);
@@ -82,12 +82,12 @@ export function SetupWizard() {
     window.scrollTo(0, 0);
   };
 
-  if (step === 0) return <Welcome onStart={() => go(1)} />;
+  if (step === 0) return <Welcome cloud={cloud} onStart={() => go(1)} />;
   if (step === 1) return <AboutYou profile={profile} onChange={setProfile} onContinue={() => go(2)} />;
   return <SetAPin profile={profile} value={secret} onChange={setSecret} onBack={() => go(1)} />;
 }
 
-function Welcome({ onStart }: { onStart: () => void }) {
+function Welcome({ cloud, onStart }: { cloud: string | null; onStart: () => void }) {
   return (
     <SetupFrame>
       <section aria-labelledby="welcome-title" className={cn(setupCard, "mx-auto w-full max-w-[640px] flex-none items-start")}>
@@ -96,7 +96,8 @@ function Welcome({ onStart }: { onStart: () => void }) {
           Welcome to TuitionSetu
         </h1>
         <p className="text-[17px] leading-normal text-muted-foreground">
-          TuitionSetu turns your class notes into a short WhatsApp update for each parent. Everything stays on this laptop.
+          TuitionSetu turns your class notes into a short WhatsApp update for each parent.{" "}
+          {cloud ? `Your records are kept on this laptop, and ${cloud} reads the notes over the internet.` : "Everything stays on this laptop."}
         </p>
         <Key size="big" onClick={onStart}>
           Get started

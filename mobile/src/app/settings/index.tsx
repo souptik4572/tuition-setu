@@ -109,7 +109,7 @@ export default function Settings() {
       <SettingRow icon={BookOpen} label={w.settings.subjects} value={me.subjects.join(", ") || w.settings.noSubjects} onPress={owner ? () => router.push("/settings/subjects") : undefined} />
 
       <GroupHeading title={w.settings.data} />
-      <SettingRow icon={Cpu} label={w.settings.aiRuns} value={!ai.reachable ? w.settings.aiOff : ai.loopback ? w.settings.laptop : w.settings.otherComputer} onPress={() => router.push("/settings/ai")} />
+      <SettingRow icon={Cpu} label={w.settings.aiRuns} value={!ai.reachable ? w.settings.aiOff : (ai.cloud ?? (ai.loopback ? w.settings.laptop : w.settings.otherComputer))} onPress={() => router.push("/settings/ai")} />
       <SettingRow icon={Wifi} label={w.settings.address} value={server.replace(/^https?:\/\//, "")} onPress={() => router.push("/connect")} />
       {owner && <SettingRow icon={Database} label={w.settings.backup} value={me.lastBackupAt ? w.settings.backupLast(dates.dayOf(me.lastBackupAt)) : w.settings.backupNever} onPress={() => router.push("/settings/backup")} />}
       <SettingRow icon={LogOut} label={w.settings.signOut} onPress={() => void signOut()} />

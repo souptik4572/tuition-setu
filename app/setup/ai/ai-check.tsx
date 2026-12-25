@@ -20,6 +20,7 @@ const TEST_ERRORS: Partial<Record<AiErrorCode, string>> = {
   timeout: "The AI took too long. The first run also loads the model, so try once more.",
   provider_unreachable: "The AI engine stopped answering. Check that it's running, then try again.",
   model_missing: "A model is missing. Download it above, then try again.",
+  quota: "The AI is busy, or the account is out of credit. Try again in a minute.",
 };
 
 const sizeText = (gb?: number) => (gb ? `${gb} GB` : "");
@@ -57,6 +58,7 @@ export function AiCheck({
   const qualitySize = sizeText(DOWNLOAD_GB[qualityModel]);
   const ready = health.reachable && health.models.filter((m) => m.task !== "vision").every((m) => m.installed);
   const missing = new Set(health.missing.map((m) => m.name));
+  const { cloud } = health;
   const ramOk = Math.round(health.ramGb) >= MIN_RAM_GB;
   // Not offered when .env.local fixes the writing model, or it already is the larger one.
   const offerQuality = health.qualityModeAvailable && health.provider === "ollama" && !qualityLocked && (qualityMode || health.models.find((m) => m.task === "draft")?.name !== qualityModel);
@@ -87,7 +89,9 @@ export function AiCheck({
     });
   };
 
-  const subtitle = !health.reachable
+  const subtitle = cloud
+    ? `TuitionSetu reads your notes and writes updates with ${cloud}. This step makes sure it's ready.`
+    : !health.reachable
     ? "TuitionSetu reads your notes and writes updates with an AI that runs on this laptop. It isn't answering yet."
     : missing.size
       ? `Almost there. ${missing.size === 1 ? "One piece needs" : `${missing.size} pieces need`} downloading before TuitionSetu can write updates.`
@@ -107,7 +111,7 @@ export function AiCheck({
 
         {health.reachable && (
           <div className="flex flex-col gap-2.5">
-            <h2 className="text-[15px] font-bold tracking-[0.8px] text-ink-strong uppercase">Installed models</h2>
+            <h2 className="text-[15px] font-bold tracking-[0.8px] text-ink-strong uppercase">{cloud ? "Models" : "Installed models"}</h2>
             <div className="overflow-hidden rounded-md border-2 border-hairline">
               {[...rows.values()].map((row, i) => {
                 const { reads, writes } = roles(row.tasks);
@@ -128,15 +132,16 @@ export function AiCheck({
                       {row.installed ? (
                         <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-on-sky-tint">
                           <Check aria-hidden className="size-[18px]" strokeWidth={2.8} />
-                          Installed
+                          {cloud ? "Available" : "Installed"}
                         </span>
                       ) : (
                         <span className="inline-flex h-[30px] items-center gap-1.5 rounded-sm bg-highlight px-2.5 text-xs font-bold tracking-[0.6px] text-on-highlight uppercase">
                           <CircleAlert aria-hidden className="size-4" strokeWidth={2.6} />
-                          Missing
+                          {cloud ? "Not available" : "Missing"}
                         </span>
                       )}
                     </div>
+                    {cloud && !row.installed && <p className="px-4 pb-3 text-[15px]">{cloud} doesn&apos;t offer this model to this account. Change it in .env.local, then restart TuitionSetu.</p>}
                     {isMissing && (
                       <div className="flex flex-col gap-3.5 border-t-2 border-orange bg-orange-tint px-4 pt-3.5 pb-4">
                         <ol className="flex list-decimal flex-col gap-2.5 pl-[22px] text-base leading-normal text-ink">
@@ -167,23 +172,25 @@ export function AiCheck({
           </div>
         )}
 
-        <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 rounded-md border-2 border-hairline px-4 py-2.5">
-          <span className="flex min-w-0 flex-[1_1_220px] flex-col">
-            <span className="text-[17px] font-bold">Memory (RAM)</span>
-            <span className="text-[15px] text-muted-foreground">This laptop has {Math.round(health.ramGb)} GB</span>
-          </span>
-          {ramOk ? (
-            <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-on-sky-tint">
-              <Check aria-hidden className="size-[18px]" strokeWidth={2.8} />
-              Enough for these models
+        {!cloud && (
+          <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 rounded-md border-2 border-hairline px-4 py-2.5">
+            <span className="flex min-w-0 flex-[1_1_220px] flex-col">
+              <span className="text-[17px] font-bold">Memory (RAM)</span>
+              <span className="text-[15px] text-muted-foreground">This laptop has {Math.round(health.ramGb)} GB</span>
             </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-on-highlight">
-              <TriangleAlert aria-hidden className="size-[18px]" strokeWidth={2.4} />
-              Less than {MIN_RAM_GB} GB: updates may be slow
-            </span>
-          )}
-        </div>
+            {ramOk ? (
+              <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-on-sky-tint">
+                <Check aria-hidden className="size-[18px]" strokeWidth={2.8} />
+                Enough for these models
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-on-highlight">
+                <TriangleAlert aria-hidden className="size-[18px]" strokeWidth={2.4} />
+                Less than {MIN_RAM_GB} GB: updates may be slow
+              </span>
+            )}
+          </div>
+        )}
 
         {offerQuality && (
           <div className="flex flex-col gap-2 rounded-md border-2 border-hairline px-4 py-3">
@@ -218,7 +225,7 @@ export function AiCheck({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col">
               <h2 className="text-[17px] font-bold text-ink-strong">Try a sample note</h2>
-              <span className="text-[15px] text-muted-foreground">{ready ? "Reads one fictional line and writes one sentence" : "Runs once both models are installed"}</span>
+              <span className="text-[15px] text-muted-foreground">{ready ? "Reads one fictional line and writes one sentence" : cloud ? `Runs once ${cloud} is ready` : "Runs once both models are installed"}</span>
             </div>
             <Key variant="secondary" onClick={runTest} disabled={!ready || testing}>
               {testing ? "Testing…" : test ? "Test again" : "Test"}
@@ -253,7 +260,23 @@ export function AiCheck({
         )}
       </section>
 
-      {missing.size || !health.reachable ? (
+      {cloud ? (
+        <SetupAside label="What leaves this laptop">
+          <span aria-hidden className="flex size-11 items-center justify-center rounded-md bg-surface text-ink-strong">
+            <ShieldAlert className="size-6" strokeWidth={2.2} />
+          </span>
+          <h2 className="text-xl font-bold text-ink-strong">What leaves this laptop</h2>
+          <ul className="flex flex-col gap-3 text-base leading-normal">
+            {[
+              `Your class notes and register photos are sent to ${cloud}, with students' names, classes, marks and your notes for messages.`,
+              "Parents' names and phone numbers aren't sent, unless you write them in a note.",
+              "Your records are kept on this laptop, and nothing goes to parents until you press Send in WhatsApp yourself.",
+            ].map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </SetupAside>
+      ) : missing.size || !health.reachable ? (
         <SetupAside label="Stuck?">
           <span aria-hidden className="flex size-11 items-center justify-center rounded-md bg-surface text-ink-strong">
             <LifeBuoy className="size-6" strokeWidth={2.2} />
@@ -293,10 +316,14 @@ function EngineCard({ health, terminal, checking, onCheck }: { health: Health; t
         <div className="flex items-center gap-4">
           <CircleAlert aria-hidden className="size-7 shrink-0" strokeWidth={2.4} />
           <span className="flex flex-col">
-            <span className="text-[19px] font-bold">The AI engine is off</span>
-            <span className="text-[15px]">
-              Open the Ollama app, or type <code className="font-mono">ollama serve</code> in {terminal.app}. Then press Check again.
-            </span>
+            <span className="text-[19px] font-bold">{health.cloud ? `Can't use ${health.cloud}` : "The AI engine is off"}</span>
+            {health.cloud ? (
+              <span className="text-[15px]">Check this laptop&apos;s internet connection. If the API key in .env.local is wrong, correct it and restart TuitionSetu. Then press Check again.</span>
+            ) : (
+              <span className="text-[15px]">
+                Open the Ollama app, or type <code className="font-mono">ollama serve</code> in {terminal.app}. Then press Check again.
+              </span>
+            )}
           </span>
         </div>
         <Key className="self-start" onClick={onCheck} disabled={checking}>
@@ -309,7 +336,7 @@ function EngineCard({ health, terminal, checking, onCheck }: { health: Health; t
     return (
       <div role="status" className="flex items-center gap-4 rounded-md bg-danger px-[18px] py-4 text-on-danger">
         <ShieldAlert aria-hidden className="size-7 shrink-0" strokeWidth={2.4} />
-        <span className="text-[17px] font-bold">AI runs outside this device — student data leaves this laptop.</span>
+        <span className="text-[17px] font-bold">{health.cloud ? `${health.cloud} reads your notes` : "AI runs outside this device"} — student data leaves this laptop.</span>
       </div>
     );
   }

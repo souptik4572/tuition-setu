@@ -7,7 +7,8 @@ import { todayIn } from "@/lib/util/dates";
 import { extractNumbers } from "@/lib/util/digits";
 import { isLoopbackHost } from "@/lib/util/lan";
 import { AiError, toAiError, type AiErrorCode } from "./errors";
-import { getProvider, modelFor, providerUrl, readingAlternates } from "./index";
+import { AnthropicProvider } from "./anthropic";
+import { cloudName, getProvider, modelFor, providerUrl, readingAlternates } from "./index";
 import { DOWNLOAD_GB, QUALITY_MODE_MIN_RAM_GB, type ModelTask } from "./models";
 import { OllamaProvider } from "./ollama";
 import { OpenAICompatibleProvider } from "./openai-compatible";
@@ -19,6 +20,7 @@ export type Health = {
   provider: AIProvider["name"];
   reachable: boolean;
   loopback: boolean; // false → red banner
+  cloud: string | null; // the AI company, for the words around it
   ramGb: number;
   models: { task: ModelTask; name: string; installed: boolean; sizeGb?: number }[];
   missing: { name: string; command: string }[];
@@ -40,7 +42,7 @@ async function installedModels(provider: AIProvider): Promise<{ reachable: boole
       const { models } = await provider.client(AbortSignal.timeout(LIST_TIMEOUT_MS)).list();
       return { reachable: true, sizes: new Map(models.map((m) => [withTag(m.name), gb(m.size)])) };
     }
-    if (provider instanceof OpenAICompatibleProvider) {
+    if (provider instanceof OpenAICompatibleProvider || provider instanceof AnthropicProvider) {
       const ids = await provider.listModels(LIST_TIMEOUT_MS);
       // Some endpoints list nothing; then there's no way to tell, so don't report models as missing.
       return { reachable: true, sizes: ids.length ? new Map(ids.map((id) => [id, undefined])) : null };
@@ -78,10 +80,11 @@ export async function getHealth(opts: { aiConfig?: AiConfig; test?: boolean; fre
     provider: provider.name,
     reachable,
     loopback: isLoopbackHost(providerUrl()),
+    cloud: cloudName(),
     ramGb,
     models,
     missing: missingNames.map((name) => ({ name, command: `ollama pull ${name}` })),
-    qualityModeAvailable: ramGb > QUALITY_MODE_MIN_RAM_GB,
+    qualityModeAvailable: ollama && ramGb > QUALITY_MODE_MIN_RAM_GB,
   };
   if (opts.test) {
     const ready = reachable && models.filter((m) => m.task !== "vision").every((m) => m.installed);

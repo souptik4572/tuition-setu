@@ -63,20 +63,25 @@ if [ "$have" -lt "$need" ]; then
 fi
 ok "Node.js $(node -v)"
 
-step "2. AI engine (Ollama)"
+step "2. AI engine"
+AI_PROVIDER=$(env_value AI_PROVIDER)
+case "$AI_PROVIDER" in openai | anthropic) CLOUD_AI=1 ;; *) CLOUD_AI=0 ;; esac
 OLLAMA_URL=$(env_value OLLAMA_HOST)
 OLLAMA_URL=${OLLAMA_URL:-http://127.0.0.1:11434}
-if ! command -v ollama >/dev/null 2>&1; then
+if [ "$CLOUD_AI" = 0 ] && ! command -v ollama >/dev/null 2>&1; then
   echo "  Ollama isn't installed. Download it from https://ollama.com/download, open it once, then run ./setup.sh again."
+  echo "  To use OpenAI or Anthropic instead, see \"Use OpenAI or Anthropic instead\" in README.md first."
   exit 1
 fi
 ollama_up() { curl -sf "$OLLAMA_URL/api/version" >/dev/null 2>&1; }
-if ! ollama_up; then
+if [ "$CLOUD_AI" = 0 ] && ! ollama_up; then
   echo "  Starting Ollama…"
   (ollama serve >/dev/null 2>&1 &)
   for _ in $(seq 1 20); do ollama_up && break; sleep 0.5; done
 fi
-if ollama_up; then
+if [ "$CLOUD_AI" = 1 ]; then
+  ok "AI_PROVIDER=$AI_PROVIDER in .env.local, so Ollama isn't needed"
+elif ollama_up; then
   ok "Ollama is running at $OLLAMA_URL"
 else
   warn "Ollama didn't answer at $OLLAMA_URL. Open the Ollama app; models are skipped for now."
@@ -107,7 +112,9 @@ if [ "$LAN" = 1 ]; then
 fi
 
 step "5. AI models"
-if [ "$SKIP_MODELS" = 1 ]; then
+if [ "$CLOUD_AI" = 1 ]; then
+  ok "Nothing to download"
+elif [ "$SKIP_MODELS" = 1 ]; then
   warn "Skipped. The setup wizard shows any missing model and the command to get it."
 else
   case "$(uname -s)" in

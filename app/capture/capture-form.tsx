@@ -20,7 +20,7 @@ const chip = (on: boolean) =>
   );
 
 /** M3-TypeNote: the note, its class date and batch (one batch, D-06). Saving needs no AI. */
-export function CaptureForm({ batches, today }: { batches: string[]; today: string }) {
+export function CaptureForm({ cloud, batches, today }: { cloud: string | null; batches: string[]; today: string }) {
   const router = useRouter();
   const [text, setText] = useNoteDraft();
   const [classDate, setClassDate] = useState(today);
@@ -125,7 +125,7 @@ export function CaptureForm({ batches, today }: { batches: string[]; today: stri
             className="min-h-[220px] w-full flex-1 resize-none rounded-md border-2 border-field-border bg-surface px-4 py-3.5 text-[17px] leading-normal text-ink placeholder:text-muted-foreground lg:min-h-[260px]"
           />
           <span id="capture-help" className={helpClass}>
-            Write it the way you always do: English, বাংলা or shorthand. Nothing is sent from here.
+            Write it the way you always do: English, বাংলা or shorthand. {cloud ? `${cloud} reads it, and nothing goes to parents from here.` : "Nothing is sent from here."}
           </span>
         </div>
 

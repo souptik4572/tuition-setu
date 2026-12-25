@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { AppShell } from "@/components/ts/app-shell";
 import { requirePageMember } from "@/lib/auth/require-member";
+import { cloudName } from "@/lib/ai";
 import { isLoopbackHost, lanAddress } from "@/lib/util/lan";
 import { loadShell } from "../shell";
 import { PhoneGuide, type PhoneStatus } from "./guide";
@@ -35,7 +36,7 @@ export default async function PhonePage() {
 
   return (
     <AppShell {...shell}>
-      <PhoneGuide status={status} address={address} platform={/android/i.test(h.get("user-agent") ?? "") ? "android" : "iphone"} />
+      <PhoneGuide cloud={cloudName()} status={status} address={address} platform={/android/i.test(h.get("user-agent") ?? "") ? "android" : "iphone"} />
     </AppShell>
   );
 }

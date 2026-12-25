@@ -40,15 +40,15 @@ export function AiCheckView({ role }: { role: Role }) {
   return (
     <View style={{ gap: 16 }}>
       {!check.reachable ? (
-        <OrangeBand title={w.ai.off}>
-          <T color="orangeText">{w.ai.offHelp}</T>
+        <OrangeBand title={check.cloud ? w.ai.cloudOff(check.cloud) : w.ai.off}>
+          <T color="orangeText">{check.cloud ? w.ai.cloudOffHelp : w.ai.offHelp}</T>
         </OrangeBand>
       ) : (
         <View style={{ paddingHorizontal: 20 }}>
           <CheckedLine text={w.ai.running} />
         </View>
       )}
-      {!check.loopback && <OrangeBand title={w.today.aiElsewhere} />}
+      {!check.loopback && <OrangeBand title={check.cloud ? w.today.cloud(check.cloud) : w.today.aiElsewhere} />}
       <View>
         <Hairline />
         {check.models.map((m) => (
@@ -58,12 +58,13 @@ export function AiCheckView({ role }: { role: Role }) {
                 <T v="value">{w.ai.tasks[m.task]}</T>
                 <T v="second">{m.name}</T>
               </View>
-              {check.reachable && <T v="second" color={m.installed ? "softInk" : "orangeText"} style={m.installed ? undefined : { fontFamily: font.semi }}>{m.installed ? w.ai.installed : w.ai.missing}</T>}
+              {check.reachable && <T v="second" color={m.installed ? "softInk" : "orangeText"} style={m.installed ? undefined : { fontFamily: font.semi }}>{check.cloud ? !m.installed && w.ai.notOffered : m.installed ? w.ai.installed : w.ai.missing}</T>}
             </View>
             <Hairline />
           </View>
         ))}
       </View>
+      {check.cloud && check.reachable && check.models.some((m) => !m.installed) && <T style={{ paddingHorizontal: 20 }}>{w.ai.notOfferedHelp(check.cloud)}</T>}
       {check.reachable && check.missing.length > 0 && (
         <View style={{ paddingHorizontal: 20, gap: 10 }}>
           <T>{w.ai.missingHelp}</T>
@@ -77,7 +78,7 @@ export function AiCheckView({ role }: { role: Role }) {
           ))}
         </View>
       )}
-      {check.ramGb < 8 && <T v="second" style={{ paddingHorizontal: 20 }}>{w.ai.lowMemory}</T>}
+      {!check.cloud && check.ramGb < 8 && <T v="second" style={{ paddingHorizontal: 20 }}>{w.ai.lowMemory}</T>}
       {role === "owner" && check.qualityModeAvailable && (
         <SwitchRow
           label={w.ai.quality}

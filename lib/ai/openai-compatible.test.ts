@@ -54,6 +54,26 @@ describe("OpenAICompatibleProvider.generateObject", () => {
   });
 });
 
+describe("OpenAICompatibleProvider for OpenAI itself", () => {
+  it("leaves out temperature, which OpenAI's models reject while reasoning, and isn't stored there", async () => {
+    const f = fakeFetch({ "/v1/chat/completions": (body) => (body.stream ? new Response("data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } }) : completion('{"scored":14,"max":20}')) });
+    const provider = new OpenAICompatibleProvider({ name: "openai", baseURL: "https://api.openai.com/v1", apiKey: "k", fetch: f.fetch });
+    await provider.generateObject(opts);
+    await readText(provider.streamText({ task: "draft", model: "m", system: "s", prompt: "p", temperature: 0.4, timeoutMs: 1_000 }).stream);
+    for (const { body } of f.calls) {
+      expect(body).toMatchObject({ reasoning_effort: "low", store: false });
+      expect(body).not.toHaveProperty("temperature");
+    }
+    expect(f.calls).toHaveLength(2);
+  });
+
+  it("reports a refused key like an engine that's off", async () => {
+    const f = fakeFetch({ "/v1/chat/completions": () => json({ error: { message: "Incorrect API key" } }, 401) });
+    const provider = new OpenAICompatibleProvider({ name: "openai", baseURL: "https://api.openai.com/v1", apiKey: "k", fetch: f.fetch });
+    expect(toAiError(await provider.generateObject(opts).catch((e) => e)).code).toBe("provider_unreachable");
+  });
+});
+
 describe("OpenAICompatibleProvider.streamText", () => {
   it("streams deltas and reads usage from the last chunk", async () => {
     const sse = ["Riya ", "scored 14/20."].map((t) => ({ id: "x", object: "chat.completion.chunk", created: 0, model: "m", choices: [{ index: 0, delta: { content: t }, finish_reason: null }] }));

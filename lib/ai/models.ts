@@ -15,6 +15,12 @@ export const DEFAULT_MODELS: Record<ModelTask, string> = {
 
 export const QUALITY_DRAFT_MODEL = "gemma4:e4b";
 
+/** The AI companies AI_PROVIDER can name. `model` does every task unless OPENAI_MODEL, ANTHROPIC_MODEL or MODEL_* says otherwise: each one's cheapest current model (Dec 2026), and both read photos. */
+export const CLOUD = {
+  openai: { name: "OpenAI", url: "https://api.openai.com/v1", model: "gpt-6-luna" },
+  anthropic: { name: "Anthropic", url: "https://api.anthropic.com", model: "claude-haiku-5-5" },
+} as const;
+
 /** The defaults are sized for an 8 GB laptop (§11.2); B4 warns below it. */
 export const MIN_RAM_GB = 8;
 

@@ -27,7 +27,7 @@ export type StreamTextOpts = {
 
 /** SPEC §11.1. Cancelling the returned stream aborts the request. */
 export interface AIProvider {
-  readonly name: "ollama" | "openai-compatible";
+  readonly name: "ollama" | "openai-compatible" | "openai" | "anthropic";
   generateObject<T>(opts: GenerateObjectOpts<T>): Promise<{ object: T; usage: Usage }>;
   streamText(opts: StreamTextOpts): { stream: ReadableStream<string>; usage: Promise<Usage> };
 }

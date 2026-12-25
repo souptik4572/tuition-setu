@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/ts/app-shell";
+import { cloudName } from "@/lib/ai";
 import { requirePageMember } from "@/lib/auth/require-member";
 import { listStudents } from "@/lib/db/queries/students";
 import { todayIn } from "@/lib/util/dates";
@@ -16,7 +17,7 @@ export default async function CapturePage() {
   const batches = [...new Set(students.map((s) => s.batch).filter((b): b is string => !!b))].sort();
   return (
     <AppShell {...shell} phoneNav={false}>
-      <CaptureForm batches={batches} today={todayIn(workspace.timezone)} />
+      <CaptureForm cloud={cloudName()} batches={batches} today={todayIn(workspace.timezone)} />
     </AppShell>
   );
 }

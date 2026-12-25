@@ -58,8 +58,8 @@ function Loaded({ today, failure, refetch }: { today: Today; failure: ReturnType
   return (
     <Screen tab onRefresh={refetch} top={<TabHeader line={dates.long(today.day)} headline={headline} name={me.displayName} />}>
       {failure && <Problem failure={failure} onRetry={() => void refetch()} />}
-      {!failure && !today.ai.reachable && <View style={{ marginTop: 12 }}><OrangeBand title={w.today.aiOff} /></View>}
-      {!failure && !today.ai.loopback && <View style={{ marginTop: 12 }}><OrangeBand title={w.today.aiElsewhere} /></View>}
+      {!failure && !today.ai.reachable && <View style={{ marginTop: 12 }}><OrangeBand title={today.ai.cloud ? w.today.cloudOff(today.ai.cloud) : w.today.aiOff} /></View>}
+      {!failure && !today.ai.loopback && <View style={{ marginTop: 12 }}><OrangeBand title={today.ai.cloud ? w.today.cloud(today.ai.cloud) : w.today.aiElsewhere} /></View>}
       {!students.length ? (
         <View style={{ padding: 20, gap: 20 }}>
           <T style={{ fontSize: 17, lineHeight: 26 }}>{w.today.noStudentsHelp}</T>

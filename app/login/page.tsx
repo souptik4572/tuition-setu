@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
+import { cloudName } from "@/lib/ai";
 import { clientIp, pauseLeft } from "@/lib/auth/local/rate-limit";
 import { requireMember } from "@/lib/auth/require-member";
 import { getLocalOwner } from "@/lib/db/queries/members";
@@ -25,6 +26,7 @@ export default async function LoginPage() {
   const onLaptop = isLoopbackHost(`http://${h.get("host") ?? ""}`);
   return (
     <LoginScreen
+      cloud={cloudName()}
       firstName={owner.displayName.trim().split(/\s+/)[0]}
       kind={owner.pinKind ?? "pin"}
       lockedForMs={pauseLeft(clientIp(h))}

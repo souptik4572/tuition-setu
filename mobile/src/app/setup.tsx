@@ -13,11 +13,13 @@ import { T } from "~/components/text";
 import { useWords } from "~/i18n";
 import { call, setToken } from "~/lib/api";
 import { setPref } from "~/lib/prefs";
+import { useQuery } from "~/lib/query";
 import { useAct } from "~/lib/use-act";
 
 export default function Setup() {
   const w = useWords();
   const { act, busy } = useAct();
+  const { data: hello } = useQuery("hello", []);
   const [step, setStep] = useState<"welcome" | "sound" | "pin">("welcome");
   const [name, setName] = useState("");
   const [called, setCalled] = useState<number | "other" | null>(null);
@@ -66,7 +68,7 @@ export default function Setup() {
           <View style={{ paddingHorizontal: 20, gap: 12 }}>
             <T v="headline">{w.setup.welcome}</T>
             <T style={{ fontSize: 17, lineHeight: 26 }}>{w.setup.welcomeHelp}</T>
-            <T v="second">{w.setup.private}</T>
+            {hello && <T v="second">{hello.cloud ? w.setup.privateCloud(hello.cloud) : w.setup.private}</T>}
           </View>
         </View>
       </Screen>

@@ -169,13 +169,13 @@ const problems: { title: string; body: ReactNode }[] = [
 ];
 
 /** The phone guide (IMPL D-42): live status from the server, then the steps for the chosen phone. */
-export function PhoneGuide({ status, address, platform }: { status: PhoneStatus; address: string | null; platform: Platform }) {
+export function PhoneGuide({ cloud, status, address, platform }: { cloud: string | null; status: PhoneStatus; address: string | null; platform: Platform }) {
   const list = steps(address);
   return (
     <div className="mx-auto flex w-full max-w-190 flex-col gap-6 px-4 pt-6 pb-4 lg:px-6 lg:pt-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-[28px] leading-[1.2] font-bold text-ink-strong lg:font-display lg:text-5xl lg:leading-[1.1] lg:tracking-[-1.2px]">Use it on your phone</h1>
-        <p className="text-[17px] leading-normal text-muted-foreground">Your phone opens TuitionSetu from this laptop over your Wi-Fi. Nothing goes through the internet.</p>
+        <p className="text-[17px] leading-normal text-muted-foreground">Your phone opens TuitionSetu from this laptop over your Wi-Fi.{!cloud && " Nothing goes through the internet."}</p>
       </header>
 
       <Status status={status} address={address} />
@@ -227,7 +227,7 @@ export function PhoneGuide({ status, address, platform }: { status: PhoneStatus;
 
       <p className="flex items-start gap-2.5 text-sm leading-normal text-muted-foreground">
         <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ocean" strokeWidth={2.6} />
-        Anyone on the same Wi-Fi could open the address, but they&apos;d still need your PIN. Your phone talks only to your laptop, and your laptop talks only to the AI running on itself.
+        Anyone on the same Wi-Fi could open the address, but they&apos;d still need your PIN. Your phone talks only to your laptop, and your laptop talks only to {cloud ?? "the AI running on itself"}.
       </p>
     </div>
   );

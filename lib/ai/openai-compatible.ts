@@ -4,18 +4,25 @@ import { toAiError } from "./errors";
 import { jsonSchemaFor, parseModelJson, type AIProvider, type GenerateObjectOpts, type StreamTextOpts, type Usage } from "./provider";
 
 /**
- * The hosted version's provider: any OpenAI-compatible endpoint serving an open-weight model
+ * OpenAI itself (`name: "openai"`), or any OpenAI-compatible endpoint serving an open-weight model
  * (§19.8). Strict JSON-schema output where the endpoint supports it; otherwise JSON mode with the
  * schema in the prompt. Zod validates the reply either way.
  */
 export class OpenAICompatibleProvider implements AIProvider {
-  readonly name = "openai-compatible";
+  readonly name: "openai" | "openai-compatible";
   private readonly client: OpenAI;
   private readonly jsonModeOnly = new Set<string>();
 
-  constructor(opts: { baseURL: string; apiKey?: string; fetch?: typeof fetch }) {
+  constructor(opts: { name?: "openai"; baseURL: string; apiKey?: string; fetch?: typeof fetch }) {
+    this.name = opts.name ?? "openai-compatible";
     // maxRetries 0: a retry is a second model call, and those are counted against the quotas.
     this.client = new OpenAI({ baseURL: opts.baseURL, apiKey: opts.apiKey || "not-needed", fetch: opts.fetch, maxRetries: 0 });
+  }
+
+  // OpenAI's models reject `temperature` while they reason, and these tasks need little of it.
+  // `store: false` keeps children's details out of the completions OpenAI saves for the account.
+  private settings(temperature: number) {
+    return this.name === "openai" ? { reasoning_effort: "low" as const, store: false } : { temperature };
   }
 
   /** Model ids the endpoint lists, for the health check. */
@@ -36,7 +43,7 @@ export class OpenAICompatibleProvider implements AIProvider {
         { role: "system", content: system },
         { role: "user", content: user },
       ];
-      return this.client.chat.completions.create({ model: opts.model, messages, temperature: opts.temperature, response_format: responseFormat }, { timeout: opts.timeoutMs });
+      return this.client.chat.completions.create({ model: opts.model, messages, ...this.settings(opts.temperature), response_format: responseFormat }, { timeout: opts.timeoutMs });
     };
 
     let res: OpenAI.ChatCompletion | undefined;
@@ -73,7 +80,7 @@ export class OpenAICompatibleProvider implements AIProvider {
                 { role: "system", content: opts.system },
                 { role: "user", content: opts.prompt },
               ],
-              temperature: opts.temperature,
+              ...this.settings(opts.temperature),
               stream: true,
               stream_options: { include_usage: true },
             },

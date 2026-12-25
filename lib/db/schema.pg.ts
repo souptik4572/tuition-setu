@@ -1,8 +1,8 @@
 // Mirrors lib/db/schema.sqlite.ts with the §19.12 type map: uuid, timestamptz, jsonb, boolean,
 // numeric(6,2), date. Same table and column names, minus the local-only `sessions` and
-// `pairing_tokens`, plus the hosted-only `invitations`. RLS policies live in supabase/migrations (M12).
+// `pairing_tokens`, plus the hosted-only `invitations`. The access rules live in supabase/migrations.
 import { sql } from "drizzle-orm";
-import { boolean, date, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, date, index, integer, jsonb, numeric, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { ExtractedEntry, Flag } from "@/lib/schemas/extraction";
 import type { StudentFacts } from "@/lib/schemas/facts";
 import type { GuardResult } from "@/lib/schemas/guard";
@@ -10,7 +10,11 @@ import type { AiConfig } from "@/lib/schemas/settings";
 import type { TranscriptionResult } from "@/lib/schemas/transcription";
 
 const now = () => new Date().toISOString();
-const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "string" });
+// Postgres answers "2026-10-15 10:22:33.123+00"; the app compares and sorts these as the ISO strings SQLite stores.
+const ts = customType<{ data: string; driverData: string }>({
+  dataType: () => "timestamp with time zone",
+  fromDriver: (value) => new Date(value).toISOString(),
+});
 
 const base = {
   id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),

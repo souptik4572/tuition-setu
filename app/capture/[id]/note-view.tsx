@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, CircleHelp, Clock, FileQuestion, Laptop, Pencil, RotateCcw, Timer } from "lucide-react";
+import { ArrowLeft, Check, CircleHelp, Clock, Cloud, FileQuestion, Laptop, Pencil, RotateCcw, Timer } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
@@ -58,12 +58,14 @@ export function NoteView({
   alternate,
   readingModel,
   local,
+  cloudProblem,
 }: {
   note: NoteData;
   rows: NoteRow[];
   alternate: { name: string; faster: boolean } | null;
   readingModel: string;
   local: boolean;
+  cloudProblem: string | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -187,7 +189,15 @@ export function NoteView({
 
       {error && <Banner variant="flag">{error}</Banner>}
 
-      {failed && !editing && (
+      {failed && !editing && cloudProblem && (
+        <ErrorCard icon={<Cloud strokeWidth={2.2} />} title="The AI didn't answer">
+          <p className="text-base leading-normal">
+            {cloudProblem} Your note is safe{engineOff && ", and it's read as soon as this is fixed"}.
+          </p>
+          {tryAgain}
+        </ErrorCard>
+      )}
+      {failed && !editing && !cloudProblem && (
         <>
           {note.errorCode === "timeout" && (
             <ErrorCard icon={<Timer strokeWidth={2.2} />} title="This took too long">

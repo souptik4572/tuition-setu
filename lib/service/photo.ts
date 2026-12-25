@@ -1,5 +1,5 @@
 import "server-only";
-import { getProvider, modelFor } from "@/lib/ai";
+import { cloudProblem, getProvider, modelFor } from "@/lib/ai";
 import { toAiError } from "@/lib/ai/errors";
 import { TRANSCRIBE_PROMPT_VERSION, TRANSCRIBE_SYSTEM } from "@/lib/ai/prompts/transcribe";
 import { generateStructured } from "@/lib/ai/run";
@@ -41,7 +41,8 @@ export async function transcribePhoto(base64: string): Promise<ActionResult<Tran
       });
       return { ok: true, data };
     } catch (error) {
-      return { ok: false, error: { code: "conflict", message: ERRORS[toAiError(error).code] ?? "I couldn't read this photo. Try again with more light, or type the note." } };
+      const { code } = toAiError(error);
+      return { ok: false, error: { code: "conflict", message: cloudProblem(code) ?? ERRORS[code] ?? "I couldn't read this photo. Try again with more light, or type the note." } };
     }
   });
 }

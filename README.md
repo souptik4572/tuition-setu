@@ -13,7 +13,7 @@ TuitionSetu does the Sunday part:
 3. **On report day it writes each parent's update** in the parent's language and checks it against her notes: every number must come from them, no other child may be named, and the language must be right. A number the model made up is highlighted and blocks approval until she edits the update (the check runs again) or, if it's right after all, dismisses the warning. A dismissal is recorded and can be undone.
 4. **She reads, approves and taps Send on WhatsApp.** WhatsApp opens with the message ready; she presses Send herself.
 
-Children's details never leave the laptop. There is no cloud account, no API key and no per-message cost.
+Children's details never leave the laptop. There is no cloud account, no API key and no per-message cost, unless you [choose OpenAI or Anthropic](#use-openai-or-anthropic-instead) as the AI.
 
 ## Quick start (macOS or Linux)
 
@@ -74,6 +74,20 @@ MODEL_ALTERNATES=qwen3.5:9b,gemma4:e4b   # "Try the other model" for a note that
 
 If a named model isn't installed, the setup wizard and the note show the exact `ollama pull` command, and the note is read as soon as the model is there.
 
+### Use OpenAI or Anthropic instead
+
+The AI can run at OpenAI or Anthropic instead of on the laptop, for a slow laptop or better writing. **This changes the privacy promise:** your class notes and register photos are sent to that company, with students' names, classes, marks and your notes for messages. The database stays on the laptop, and parents' names and phone numbers aren't sent unless you write them in a note. The web app and the phone app both say so while it's on.
+
+Get a key from [OpenAI](https://platform.openai.com/api-keys) or [Anthropic](https://platform.claude.com/keys/api-keys), then set these in `.env.local` and restart. On a new install, run `cp .env.example .env.local` first, then `./setup.sh`. Ollama isn't needed.
+
+```bash
+AI_PROVIDER=openai                       # or anthropic
+OPENAI_API_KEY=...                       # or ANTHROPIC_API_KEY
+OPENAI_MODEL=gpt-6-luna                  # or ANTHROPIC_MODEL=claude-haiku-5-5
+```
+
+Those two are the defaults, each company's cheapest current model. The model does every task, so it must read images, and an OpenAI one must be a reasoning model. `MODEL_EXTRACT`, `MODEL_DRAFT` and `MODEL_VISION` choose a different one for a single task; clear any Ollama names there first. `npm run eval` scores whichever provider is set.
+
 ## How it works
 
 ```mermaid
@@ -112,7 +126,7 @@ flowchart LR
 
 Both with extract prompt v2, on a 16 GB Mac. Every run is in [evals/results](./evals/results/summary.md).
 
-- **Privacy:** the server listens on `127.0.0.1` unless you start it with `--lan`; every page needs the PIN; the app makes no internet requests at runtime (fonts are bundled at build time); AI runs log timings and token counts, never note or message text. If the AI engine is ever pointed at another machine, the home screen shows a red warning.
+- **Privacy:** the server listens on `127.0.0.1` unless you start it with `--lan`; every page needs the PIN; with Ollama, the app makes no internet requests at runtime (fonts are bundled at build time); AI runs log timings and token counts, never note or message text. If the AI engine is ever pointed at another machine, the home screen shows a red warning.
 - **If the AI engine is off,** notes still save instantly and are read automatically once it's back.
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS, Drizzle ORM with SQLite, Zod, Ollama.
 

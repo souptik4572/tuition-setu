@@ -17,7 +17,7 @@ const clock = (ms: number) => {
 };
 
 /** M1, F3-WrongPin, F3-Locked, F3-Desktop; the passphrase variant is D-32. `reset` is set only on the laptop. */
-export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName: string; kind: "pin" | "passphrase"; lockedForMs: number; reset: Platform | null }) {
+export function LoginScreen({ cloud, firstName, kind, lockedForMs, reset }: { cloud: string | null; firstName: string; kind: "pin" | "passphrase"; lockedForMs: number; reset: Platform | null }) {
   const [value, setValue] = useState("");
   const [show, setShow] = useState(false);
   const [triesLeft, setTriesLeft] = useState<number | null>(null);
@@ -213,7 +213,7 @@ export function LoginScreen({ firstName, kind, lockedForMs, reset }: { firstName
 
           <p className="mt-auto flex items-center justify-center gap-2 text-sm leading-[1.45] text-muted-foreground lg:mt-0">
             <Lock aria-hidden className="size-4.5 shrink-0" strokeWidth={2.4} />
-            Your students&apos; details stay on your machine
+            {cloud ? `Your records are kept on the laptop, and ${cloud} reads your notes` : "Your students' details stay on your machine"}
           </p>
         </section>
       </main>

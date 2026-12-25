@@ -1,4 +1,4 @@
-import { ChevronRight, Laptop, PenLine, Smartphone, TriangleAlert } from "lucide-react";
+import { ChevronRight, Cloud, Laptop, PenLine, Smartphone, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/ts/app-shell";
 import { Banner } from "@/components/ts/banner";
@@ -51,15 +51,15 @@ export default async function Home() {
       <div className="mx-auto flex w-full max-w-332 flex-col gap-6 px-4 pt-6 lg:px-6 lg:pt-8">
         {!health.reachable && (
           <Banner variant="caution">
-            AI engine is off — your notes are still saved. They&apos;re read as soon as it&apos;s back.
+            {health.cloud ? `Can't use ${health.cloud} right now` : "AI engine is off"} — your notes are still saved. They&apos;re read as soon as it&apos;s back.
           </Banner>
         )}
-        {!health.loopback && <Banner variant="danger">AI runs outside this device — student data leaves this laptop.</Banner>}
+        {!health.loopback && <Banner variant="danger">{health.cloud ? `${health.cloud} reads your notes` : "AI runs outside this device"} — student data leaves this laptop.</Banner>}
 
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-[28px] leading-[1.2] font-bold text-ink-strong lg:font-display lg:text-5xl lg:leading-[1.1] lg:tracking-[-1.2px]">{greeting}</h1>
-            <StatusPill mode={hosted ? "hosted" : "local"} name={shell.aiName} className="lg:hidden" />
+            <StatusPill mode={hosted || health.cloud ? "hosted" : "local"} name={shell.aiName} className="lg:hidden" />
             <p className="hidden text-[17px] text-muted-foreground lg:block">Week of {range}</p>
           </div>
           {/* Phones have no top bar, so the phone guide and the theme sit here. */}
@@ -151,11 +151,11 @@ export default async function Home() {
 
             <section aria-label="AI engine" className="hidden items-center gap-3 rounded-lg bg-field p-4 lg:flex">
               <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-md bg-surface text-ink-strong">
-                {health.reachable ? <Laptop className="size-6" strokeWidth={2.2} /> : <TriangleAlert className="size-6" strokeWidth={2.2} />}
+                {!health.reachable ? <TriangleAlert className="size-6" strokeWidth={2.2} /> : health.cloud ? <Cloud className="size-6" strokeWidth={2.2} /> : <Laptop className="size-6" strokeWidth={2.2} />}
               </span>
               <span className="flex flex-col">
-                <span className="text-base font-bold text-ink-strong">{hosted ? `AI · ${shell.aiName}` : `On your machine · ${shell.aiName}`}</span>
-                <span className={cn("text-[15px]", health.reachable ? "text-ocean" : "text-on-caution")}>{health.reachable ? "AI engine running" : "AI engine is off"}</span>
+                <span className="text-base font-bold text-ink-strong">{hosted || health.cloud ? `AI · ${shell.aiName}` : `On your machine · ${shell.aiName}`}</span>
+                <span className={cn("text-[15px]", health.reachable ? "text-ocean" : "text-on-caution")}>{health.reachable ? (health.cloud ? `${health.cloud} is answering` : "AI engine running") : health.cloud ? `Can't use ${health.cloud}` : "AI engine is off"}</span>
               </span>
             </section>
           </div>

@@ -54,6 +54,14 @@ describe("parseEnv", () => {
     );
   });
 
+  it.each([
+    ["openai", "OPENAI_API_KEY"],
+    ["anthropic", "ANTHROPIC_API_KEY"],
+  ])("requires a key for %s", (AI_PROVIDER, key) => {
+    expect(() => parseEnv({ AI_PROVIDER })).toThrowError(new RegExp(`${key}: required`));
+    expect(parseEnv({ AI_PROVIDER, [key]: "k" }).AI_PROVIDER).toBe(AI_PROVIDER);
+  });
+
   it("requires a base URL for the OpenAI-compatible provider", () => {
     expect(() => parseEnv({ AI_PROVIDER: "openai-compatible" })).toThrowError(/OPENAI_COMPAT_BASE_URL: required/);
   });

@@ -6,7 +6,7 @@ const count = (fallback: number) => z.coerce.number().int().positive().default(f
 const schema = z
   .object({
     APP_MODE: z.enum(["local", "hosted"]).default("local"),
-    AI_PROVIDER: z.enum(["ollama", "openai-compatible"]).default("ollama"),
+    AI_PROVIDER: z.enum(["ollama", "openai", "anthropic", "openai-compatible"]).default("ollama"),
     OLLAMA_HOST: z.url().default("http://127.0.0.1:11434"),
     MODEL_EXTRACT: z.string().optional(),
     MODEL_DRAFT: z.string().optional(),
@@ -16,6 +16,10 @@ const schema = z
       .string()
       .optional()
       .transform((list) => list?.split(",").map((name) => name.trim()).filter(Boolean)),
+    OPENAI_API_KEY: z.string().optional(),
+    OPENAI_MODEL: z.string().optional(),
+    ANTHROPIC_API_KEY: z.string().optional(),
+    ANTHROPIC_MODEL: z.string().optional(),
     OPENAI_COMPAT_BASE_URL: z.url().optional(),
     OPENAI_COMPAT_API_KEY: z.string().optional(),
     DATABASE_PATH: z.string().default("./data/tuition-setu.db"),
@@ -41,6 +45,8 @@ const schema = z
     const need = (key: keyof typeof env, when: string) => {
       if (env[key] === undefined) ctx.addIssue({ code: "custom", path: [key], message: `required when ${when}` });
     };
+    if (env.AI_PROVIDER === "openai") need("OPENAI_API_KEY", "AI_PROVIDER=openai");
+    if (env.AI_PROVIDER === "anthropic") need("ANTHROPIC_API_KEY", "AI_PROVIDER=anthropic");
     if (env.AI_PROVIDER === "openai-compatible") need("OPENAI_COMPAT_BASE_URL", "AI_PROVIDER=openai-compatible");
     if (env.APP_MODE === "hosted") {
       for (const key of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "DATABASE_URL", "APP_URL", "AI_PROVIDER_NAME"] as const) {

@@ -1,13 +1,15 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type BetterSqlite3 from "better-sqlite3";
+import { DrizzleQueryError, sql } from "drizzle-orm";
 import { env } from "@/lib/env";
 import type { Db, DbCtx } from "./types";
 
 type Local = { client: BetterSqlite3.Database; db: Db };
+type Hosted = ReturnType<typeof import("./pg").openPostgres>;
 
 // On globalThis so dev hot reload keeps one connection and one queue.
-const g = globalThis as typeof globalThis & { __tsLocalDb?: Local; __tsDbTail?: Promise<unknown>; __tsDbTx?: AsyncLocalStorage<Db> };
+const g = globalThis as typeof globalThis & { __tsLocalDb?: Local; __tsHostedDb?: Hosted; __tsDbTail?: Promise<unknown>; __tsDbTx?: AsyncLocalStorage<Db> };
 const activeTx = (g.__tsDbTx ??= new AsyncLocalStorage<Db>());
 
 async function localDb(): Promise<Local> {
@@ -24,6 +26,25 @@ function exclusive<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
+/** One transaction as the signed-in user, so Postgres itself applies the workspace and role rules (§19.6). */
+async function asSignedInUser<T>(ctx: DbCtx, fn: (db: Db) => Promise<T>): Promise<T> {
+  const claims = "claims" in ctx && ctx.claims;
+  if (!claims) throw new Error("Hosted queries need a signed-in user.");
+  const { openPostgres } = await import("./pg");
+  g.__tsHostedDb ??= openPostgres(env.DATABASE_URL!);
+  try {
+    return await g.__tsHostedDb.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('request.jwt.claims', ${JSON.stringify(claims)}, true), set_config('role', 'authenticated', true)`);
+      // The one cast between dialects: queries are typed for SQLite (types.ts).
+      const db = tx as unknown as Db;
+      return activeTx.run(db, () => fn(db));
+    });
+  } catch (error) {
+    // Drizzle's own message lists the query's values: names, phone numbers, notes. Those never go in a log.
+    throw error instanceof DrizzleQueryError ? error.cause : error;
+  }
+}
+
 /**
  * Runs `fn` in one transaction (IMPL §3.2). A call made inside another `withDb` joins the outer
  * transaction, so queries compose: an action can wrap several query functions to make them atomic.
@@ -31,7 +52,7 @@ function exclusive<T>(fn: () => Promise<T>): Promise<T> {
 export async function withDb<T>(ctx: DbCtx, fn: (db: Db) => Promise<T>): Promise<T> {
   const outer = activeTx.getStore();
   if (outer) return fn(outer);
-  if (env.APP_MODE === "hosted") throw new Error("The hosted database adapter is built in M12 (IMPL §3.2).");
+  if (env.APP_MODE === "hosted") return asSignedInUser(ctx, fn);
 
   const { client, db } = await localDb();
   return exclusive(async () => {

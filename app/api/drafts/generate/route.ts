@@ -1,4 +1,4 @@
-import { getProvider, modelFor } from "@/lib/ai";
+import { cloudProblem, getProvider, modelFor } from "@/lib/ai";
 import { toAiError } from "@/lib/ai/errors";
 import { DRAFT_PROMPT_VERSION, draftPrompt, RewriteStyle } from "@/lib/ai/prompts/draft";
 import { recordAiRun } from "@/lib/ai/run";
@@ -88,7 +88,8 @@ export async function POST(request: Request) {
       } catch (error) {
         const failure = toAiError(error);
         await recordAiRun(ctx, meta, { durationMs: Date.now() - started, error: failure });
-        send({ type: "error", code: failure.code, message: ERRORS[failure.code] ?? "Something went wrong while writing. Your note is safe and nothing was sent." });
+        const cloud = cloudProblem(failure.code);
+        send({ type: "error", code: failure.code, message: cloud ? `${cloud} Your note is safe and nothing was sent.` : (ERRORS[failure.code] ?? "Something went wrong while writing. Your note is safe and nothing was sent.") });
       } finally {
         if (!stopped) out.close();
       }

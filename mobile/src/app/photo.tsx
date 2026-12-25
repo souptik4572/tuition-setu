@@ -15,6 +15,7 @@ import { T } from "~/components/text";
 import { useWords } from "~/i18n";
 import { call, Failure, type FailureKind } from "~/lib/api";
 import { differingWords } from "~/lib/differing-words";
+import { useQuery } from "~/lib/query";
 import { saveNote } from "~/lib/save-note";
 import { font, useColors } from "~/theme";
 
@@ -34,6 +35,7 @@ export default function Photo() {
   const c = useColors();
   const router = useRouter();
   const { batch } = useLocalSearchParams<{ batch?: string }>();
+  const { data: hello } = useQuery("hello", []);
   const [photo, setPhoto] = useState<{ uri: string; ratio: number } | null>(null);
   const [lines, setLines] = useState<Line[] | null>(null);
   const [busy, setBusy] = useState<"reading" | "saving" | null>(null);
@@ -90,7 +92,7 @@ export default function Photo() {
         dock={
           <>
             <T v="second" style={{ textAlign: "center" }}>
-              {w.photo.private}
+              {hello && (hello.cloud ? w.photo.privateCloud(hello.cloud) : w.photo.private)}
             </T>
             <Key size="big" icon={Camera} label={w.photo.take} disabled={busy !== null} onPress={() => void read("camera")} />
             <Key variant="text" icon={Images} label={w.photo.choose} disabled={busy !== null} onPress={() => void read("library")} />

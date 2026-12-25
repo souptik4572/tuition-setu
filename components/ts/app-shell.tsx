@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cloudName } from "@/lib/ai";
 import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -40,7 +41,7 @@ export function AppShell({ children, aiName, userName, phoneNav = true }: { chil
           <DesktopNav />
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            {aiName && <StatusPill mode={hosted ? "hosted" : "local"} name={aiName} />}
+            {aiName && <StatusPill mode={hosted || cloudName() ? "hosted" : "local"} name={aiName} />}
             {userName && (
               <span
                 role="img"

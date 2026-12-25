@@ -9,6 +9,7 @@ import { getStudent } from "@/lib/db/queries/students";
 import { getWorkspace } from "@/lib/db/queries/workspaces";
 import { members, workspaces } from "@/lib/db/schema";
 import { loadSampleData } from "@/lib/db/sample-data";
+import { env } from "@/lib/env";
 import type { MobileApi } from "@/lib/mobile/contract";
 import { FEE_LINE } from "@/lib/pipeline/assemble";
 import { insertDraft } from "@/lib/db/queries/drafts";
@@ -68,6 +69,7 @@ beforeEach(async () => {
   expect(process.env.DATABASE_PATH).toBe(":memory:");
   sent = new Headers({ "x-forwarded-for": crypto.randomUUID() });
   asked = undefined;
+  env.AI_PROVIDER = "ollama";
   await withDb({ workspaceId: "", memberId: "", system: true }, (db) => db.delete(workspaces));
 });
 
@@ -87,6 +89,18 @@ describe("the phone app's API", () => {
     expect(await call("me")).toMatchObject({ role: "owner", signature: "Mita Ma'am" });
     await call("logout");
     expect((await raw("today", [])).status).toBe(401);
+  });
+
+  it("names the AI company that reads the notes, even before signing in, and only when there is one", async () => {
+    expect(await call("hello")).toMatchObject({ cloud: null });
+    env.AI_PROVIDER = "openai";
+    expect(await call("hello")).toMatchObject({ cloud: "OpenAI" });
+    await start();
+    expect((await call("today")).ai).toMatchObject({ cloud: "OpenAI", loopback: false, model: "gpt-6-luna" });
+    expect(await call("aiCheck", false)).toMatchObject({ cloud: "OpenAI", missing: [], qualityModeAvailable: false });
+    read = { error: new AiError("quota") };
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]).toString("base64");
+    expect(await call("transcribePhoto", jpeg)).toMatchObject({ ok: false, error: { message: expect.stringContaining("OpenAI is busy, or the account is out of credit") } });
   });
 
   it("counts wrong PINs and gives a token for the right one", async () => {
