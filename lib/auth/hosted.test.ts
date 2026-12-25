@@ -29,7 +29,7 @@ const load = async () => ({
   ...(await import("./require-member")),
   ...(await import("@/lib/service/sign-in")),
   ...(await import("@/proxy")),
-  callback: (await import("@/app/auth/callback/route")).GET,
+  ...(await import("@/app/login/email-actions")),
   env: (await import("@/lib/env")).env,
 });
 
@@ -42,6 +42,9 @@ beforeAll(async () => {
     DATABASE_URL: postgres.url,
     NEXT_PUBLIC_SUPABASE_URL: supabase.url,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test",
+    SUPABASE_SECRET_KEY: "secret",
+    RESEND_API_KEY: "re_test",
+    RESEND_BASE_URL: supabase.url,
     APP_URL: "http://localhost:3000",
     AI_PROVIDER_NAME: "OpenAI",
   }))
@@ -60,6 +63,9 @@ beforeEach(() => {
   sent = new Headers();
   jar = new Map();
   supabase.state.refuse = null;
+  supabase.state.refuseEmail = null;
+  supabase.state.codeLength = 6;
+  (globalThis as { __tsCodeEmails?: unknown[] }).__tsCodeEmails = [];
   supabase.state.sessionSeconds = 3600;
   supabase.mail.length = 0;
 });
@@ -93,44 +99,82 @@ describe("signing in on the phone", () => {
     expect(await call("hello")).toMatchObject({ hosted: true, cloud: "OpenAI" });
   });
 
-  it("opens with the emailed link, once, and only with the verifier of the phone that asked", async () => {
-    const { verifier } = data(await call("sendSignInEmail", ` ${newEmail()} `));
-    const { verifier: another } = data(await call("sendSignInEmail", newEmail()));
-    const code = new URL(supabase.mail[0].link).searchParams.get("code")!;
-    expect(supabase.mail[0].link).toMatch(/^tuitionsetu:\/\/auth\?code=/);
-
-    expect(await call("signInWithLink", code, another)).toMatchObject({ ok: false, error: { message: expect.stringContaining("on the device you asked from") } });
-    expect(await call("signInWithLink", code, "")).toMatchObject({ ok: false });
-    carry(data(await call("signInWithLink", code, verifier)));
-    expect((await raw("me", [])).status).toBe(409);
-    expect(await call("signInWithLink", code, verifier)).toMatchObject({ ok: false });
-  });
-
-  it("opens with the code, if the email shows one, and explains a wrong one", async () => {
+  it("opens with the emailed code, once, and explains a wrong one", async () => {
     const email = newEmail();
-    await call("sendSignInEmail", email);
+    await call("sendSignInEmail", ` ${email} `);
     const { code } = supabase.mail[0];
     expect(await call("signInWithCode", email, code === "111111" ? "222222" : "111111")).toMatchObject({ ok: false, error: { message: expect.stringContaining("That code didn't work") } });
     carry(data(await call("signInWithCode", email, code)));
     expect((await raw("me", [])).status).toBe(409);
+    expect(await call("signInWithCode", email, code)).toMatchObject({ ok: false });
+  });
+
+  it("emails the code from the template", async () => {
+    await call("sendSignInEmail", newEmail());
+    const { code, from, subject, html } = supabase.mail[0];
+    const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
+    expect(from).toBe("TuitionSetu <onboarding@resend.dev>");
+    expect(subject).toBe(`${spaced} is your TuitionSetu sign-in code`);
+    expect(html).toContain(`>${spaced}</div>`);
+    expect(html).toContain('href="http://localhost:3000"');
+    expect(html).not.toContain("{{");
+  });
+
+  it("emails one address once a minute and five times an hour, and everyone thirty times an hour", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const email = newEmail();
+      const again = { ok: false, error: { code: "quota", message: expect.stringContaining("Too many sign-in emails") } };
+      for (let i = 0; i < 5; i++) {
+        expect(await call("sendSignInEmail", email)).toMatchObject({ ok: true });
+        expect(await call("sendSignInEmail", email.toUpperCase())).toMatchObject(again);
+        vi.advanceTimersByTime(60_000);
+      }
+      expect(await call("sendSignInEmail", email)).toMatchObject(again);
+      for (let i = 0; i < 25; i++) expect(await call("sendSignInEmail", newEmail())).toMatchObject({ ok: true });
+      expect(await call("sendSignInEmail", newEmail())).toMatchObject(again);
+      expect(supabase.mail).toHaveLength(30);
+      vi.advanceTimersByTime(60 * 60_000);
+      expect(await call("sendSignInEmail", email)).toMatchObject({ ok: true });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([
-    ["over_email_send_rate_limit", "Too many sign-in emails"],
+    [{ statusCode: 429, name: "daily_quota_exceeded", message: "" }, "Too many sign-in emails"],
+    [{ statusCode: 403, name: "validation_error", message: "You can only send testing emails to your own email address (`me@example.com`)." }, "can't email this address yet"],
+  ])("explains it when Resend won't send, and lets the person try again at once", async (refusal, words) => {
+    const email = newEmail();
+    supabase.state.refuseEmail = refusal;
+    expect(await call("sendSignInEmail", email)).toMatchObject({ ok: false, error: { message: expect.stringContaining(words) } });
+    supabase.state.refuseEmail = null;
+    expect(await call("sendSignInEmail", email)).toMatchObject({ ok: true });
+  });
+
+  it("sends nothing while Supabase makes codes too long for the app", async () => {
+    supabase.state.codeLength = 8;
+    await expect(raw("sendSignInEmail", [newEmail()])).rejects.toThrow("OTP length");
+    expect(supabase.mail).toEqual([]);
+  });
+
+  it.each([
     ["over_request_rate_limit", "Too many tries"],
-    ["email_address_not_authorized", "can't email this address yet"],
     ["email_address_invalid", "doesn't look right"],
   ])("explains %s", async (code, words) => {
     supabase.state.refuse = code;
     expect(await call("sendSignInEmail", newEmail())).toMatchObject({ ok: false, error: { message: expect.stringContaining(words) } });
   });
 
-  it("keeps the email address out of the error when Supabase refuses for another reason", async () => {
-    supabase.state.refuse = "unexpected_failure";
+  it("keeps the email address out of the error when Supabase or Resend refuses for another reason", async () => {
     const email = newEmail();
-    const error = await raw("sendSignInEmail", [email]).catch((e: Error) => e);
-    expect(String(error)).toContain("unexpected_failure");
-    expect(String(error)).not.toContain(email);
+    const failure = () => raw("sendSignInEmail", [email]).then(() => "sent", String);
+    supabase.state.refuse = "unexpected_failure";
+    expect(await failure()).toContain("unexpected_failure");
+    supabase.state.refuse = null;
+    supabase.state.refuseEmail = { statusCode: 422, name: "validation_error", message: `Not valid: ${email}` };
+    expect(await failure()).toContain("validation_error (422)");
+    expect(await failure()).not.toContain(email);
   });
 
   it("asks nothing of Supabase for what isn't an email address", async () => {
@@ -242,33 +286,33 @@ describe("signing in in a browser", () => {
   const landsOn = (run: Promise<unknown>) => run.then(() => null, (e: { digest?: string }) => e.digest?.split(";")[2]);
   const visit = (path: string, headers: Record<string, string> = {}) =>
     app.proxy(new NextRequest(`http://localhost:3000${path}`, { headers: { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; "), ...headers } }));
-  const askForEmail = async () => app.sendSignInEmail(await app.browserAuth(), newEmail(), "http://localhost:3000/auth/callback");
-  const openLink = () => landsOn(app.callback(new NextRequest(supabase.mail.at(-1)!.link)));
+  const signIn = async () => {
+    const email = newEmail();
+    data(await app.sendEmail(email));
+    return landsOn(app.enterCode(email, supabase.mail.at(-1)!.code));
+  };
 
-  it("opens with the emailed link in the browser that asked, and nowhere else", async () => {
-    await askForEmail();
-    const mine = jar;
-    jar = new Map();
-    expect(await openLink()).toBe("/login?link=failed");
-    jar = mine;
-    expect(await openLink()).toBe("/");
+  it("opens with the emailed code, and explains a wrong one", async () => {
+    const email = newEmail();
+    data(await app.sendEmail(email));
+    expect(await app.enterCode(email, "000000")).toMatchObject({ ok: false, error: { message: expect.stringContaining("That code didn't work") } });
+    await expect(app.signedInUser()).rejects.toMatchObject({ code: "unauthenticated" });
+    expect(await signIn()).toBe("/");
     expect(await app.signedInUser()).toMatchObject({ role: "authenticated" });
-    expect(await landsOn(app.callback(new NextRequest("http://localhost:3000/auth/callback?error=access_denied")))).toBe("/login?link=failed");
   });
 
   it("sends signed-out visitors to sign in, except to public pages and with a note in hand", async () => {
     const away = async (path: string, headers?: Record<string, string>) => (await visit(path, headers)).headers.get("location");
     expect(await away("/")).toBe("http://localhost:3000/login");
     expect(await away("/students")).toBe("http://localhost:3000/login");
-    for (const path of ["/login", "/privacy", "/auth/callback?code=x"]) expect(await away(path)).toBeNull();
+    for (const path of ["/login", "/privacy"]) expect(await away(path)).toBeNull();
     expect(await away("/capture", { "next-action": "abc" })).toBeNull();
     expect((await visit("/api/backup")).status).toBe(401);
   });
 
   it("renews a session that has run out, for the page and the browser", async () => {
     supabase.state.sessionSeconds = -10;
-    await askForEmail();
-    await openLink();
+    await signIn();
     supabase.state.sessionSeconds = 3600;
     const response = await visit("/");
     expect(response.headers.get("location")).toBeNull();
@@ -281,8 +325,7 @@ describe("signing in in a browser", () => {
   });
 
   it("forgets the browser's session on signing out", async () => {
-    await askForEmail();
-    await openLink();
+    await signIn();
     await app.endHostedSession("local");
     await expect(app.signedInUser()).rejects.toMatchObject({ code: "unauthenticated" });
     expect((await visit("/")).headers.get("location")).toBe("http://localhost:3000/login");

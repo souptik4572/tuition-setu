@@ -8,7 +8,7 @@ import { env } from "@/lib/env";
 // page, action and route handler, which reads the database.
 
 const PUBLIC = [/^\/setup$/, /^\/login(\/forgot)?$/, /^\/pair$/, /^\/api\/ai\/health$/, /^\/api\/mobile\/(hello|login|setup)$/];
-const PUBLIC_HOSTED = [/^\/login$/, /^\/privacy$/, /^\/auth\/callback$/, /^\/api\/mobile\//];
+const PUBLIC_HOSTED = [/^\/login$/, /^\/privacy$/, /^\/api\/mobile\//];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

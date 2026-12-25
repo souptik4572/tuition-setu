@@ -120,7 +120,6 @@ function App() {
         </Stack.Protected>
         <Stack.Protected guard={!signedIn} redirectTo="/">
           <Stack.Screen name="unlock" />
-          <Stack.Screen name="auth" />
           <Stack.Screen name="setup" />
         </Stack.Protected>
         <Stack.Screen name="connect" />

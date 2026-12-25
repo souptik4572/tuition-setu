@@ -16,12 +16,11 @@ import { LoginScreen } from "./login-screen";
 export const metadata: Metadata = { title: "Sign in · TuitionSetu" };
 
 /** Stage C (M1, F3; D-01, D-32); in hosted mode, signing in by email (H2, H3). */
-export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+export default async function LoginPage() {
   if (env.APP_MODE === "hosted") {
-    const { link } = await searchParams;
     // A signed-in person with no workspace belongs at "/" too, which sends them on to make one.
     if (await signedInUser().then(() => true, () => false)) redirect("/");
-    return <EmailSignIn linkFailed={link === "failed"} />;
+    return <EmailSignIn />;
   }
   // better-sqlite3 answers synchronously, so without this Next would render the page once, at build time.
   await connection();

@@ -39,28 +39,23 @@ export async function browserAuth() {
   }).auth;
 }
 
-const VERIFIER = "phone-code-verifier";
-
-/** The phone keeps its own session, so nothing outlives the call except what `verifier` reads back. */
-export function phoneAuth(verifier?: string) {
+/** The phone keeps its own session, so nothing outlives the call. */
+export function phoneAuth() {
   hostedOnly();
-  const memory = new Map<string, string>(verifier ? [[VERIFIER, verifier]] : []);
-  const { auth } = createClient(env.NEXT_PUBLIC_SUPABASE_URL!, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    auth: {
-      flowType: "pkce",
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-      storageKey: "phone",
-      storage: { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value), removeItem: (key) => void memory.delete(key) },
-    },
-  });
-  return { auth, verifier: () => memory.get(VERIFIER) };
+  return createClient(env.NEXT_PUBLIC_SUPABASE_URL!, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }).auth;
+}
+
+/** Makes a sign-in code, and an account when the address is new, without emailing either. Nothing else uses the secret key (§19.9). */
+export async function newSignInCode(email: string) {
+  hostedOnly();
+  const { auth } = createClient(env.NEXT_PUBLIC_SUPABASE_URL!, env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  return auth.admin.generateLink({ type: "magiclink", email });
 }
 
 /** Who is asking, from a token Supabase signed. Throws AuthError when no one is signed in. */
 export async function signedInUser(): Promise<SignedInUser> {
   const token = bearerToken(await headers());
-  const { data, error } = await (token ? phoneAuth().auth : await browserAuth()).getClaims(token);
+  const { data, error } = await (token ? phoneAuth() : await browserAuth()).getClaims(token);
   // Supabase being out of reach says nothing about the session, so it must not sign anyone out.
   if (error && isAuthRetryableFetchError(error)) throw error;
   if (!data || data.claims.role !== "authenticated") throw new AuthError("unauthenticated");
@@ -71,6 +66,6 @@ export async function signedInUser(): Promise<SignedInUser> {
 export async function endHostedSession(scope: "local" | "global"): Promise<void> {
   const token = bearerToken(await headers());
   if (token) await signedInUser();
-  const { error } = token ? await phoneAuth().auth.admin.signOut(token, scope) : await (await browserAuth()).signOut({ scope });
+  const { error } = token ? await phoneAuth().admin.signOut(token, scope) : await (await browserAuth()).signOut({ scope });
   if (error) throw error;
 }

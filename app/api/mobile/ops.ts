@@ -35,9 +35,6 @@ import { addDays, todayIn } from "@/lib/util/dates";
 
 const newToken = async (member: MemberIds) => createSession(member, { label: "Phone app", userAgent: (await headers()).get("user-agent")?.slice(0, 300) ?? null });
 
-/** Where the emailed link ends on a phone: the app's own scheme (mobile/app.json, mobile/src/app/auth.tsx). It has to be in Supabase's Redirect URLs. */
-const PHONE_LINK = "tuitionsetu://auth";
-
 const phoneSession = (s: Session): PhoneSession => ({ token: s.access_token, refreshToken: s.refresh_token });
 const signedIn = (result: ActionResult<Session>): ActionResult<PhoneSession> => (result.ok ? { ok: true, data: phoneSession(result.data) } : result);
 
@@ -96,15 +93,10 @@ export const ops: MobileApi = {
     if (!result.data) return { ok: false, error: { code: "conflict", message: "TuitionSetu is already set up on this laptop. Sign in instead." } };
     return { ok: true, data: { token: await newToken(result.data) } };
   },
-  async sendSignInEmail(email) {
-    const { auth, verifier } = phoneAuth();
-    const result = await signIn.sendSignInEmail(auth, email, PHONE_LINK);
-    return result.ok ? { ok: true, data: { verifier: verifier()! } } : result;
-  },
-  signInWithCode: async (email, code) => signedIn(await signIn.signInWithCode(phoneAuth().auth, email, code)),
-  signInWithLink: async (code, verifier) => signedIn(await signIn.signInWithLink(phoneAuth(String(verifier)).auth, code)),
+  sendSignInEmail: signIn.sendSignInEmail,
+  signInWithCode: async (email, code) => signedIn(await signIn.signInWithCode(phoneAuth(), email, code)),
   async refreshSession(refreshToken) {
-    const { data, error } = await phoneAuth().auth.refreshSession({ refresh_token: String(refreshToken) });
+    const { data, error } = await phoneAuth().refreshSession({ refresh_token: String(refreshToken) });
     if (error && isAuthRetryableFetchError(error)) throw error;
     if (!data.session) throw new AuthError("unauthenticated");
     return phoneSession(data.session);

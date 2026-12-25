@@ -1004,7 +1004,7 @@ Estimates in hours.
 | 1 | Facts (S7) + streaming draft (S8) + guard (S9) + assemble (S10) | 1.75 |
 | 2 | Weekly review screen: bubbles, highlights, edit/approve/skip, `wa.me`, mark sent, complete cycle | 1.75 |
 | 3 | Hosted database: Supabase project (Ireland), Postgres migration, RLS helper and policies for every table, `check:rls` | 1.25 |
-| 4 | Hosted auth: `@supabase/ssr`, email-code sign-in with custom SMTP, onboarding (privacy notice → workspace → sample students), Supabase `requireMember()` adapter | 1.5 |
+| 4 | Hosted auth: `@supabase/ssr`, email-code sign-in through Resend, onboarding (privacy notice → workspace → sample students), Supabase `requireMember()` adapter | 1.5 |
 | 5 | Isolation tests (two workspaces) + owner vs assistant checks | 0.5 |
 | 6 | Deploy the hosted version: host, inference endpoint, quotas, preview banner; mobile layout pass on a real phone | 1.0 |
 | 7 | First-user session with a real tutor on the local version (one real week of notes) | 1.0 |
@@ -1136,10 +1136,10 @@ The interfaces live in `lib/db`, `lib/auth`, `lib/storage` and `lib/ai`. No page
 | Topic | Decision |
 |---|---|
 | Sign-in methods | Email one-time code (6 digits) — **P0**, no per-message cost. Google sign-in — **P1**. Phone OTP — P2 (needs an SMS provider and costs per message). Sign-up and sign-in are the same flow: a new email creates the account |
-| Email delivery | Custom SMTP (a transactional email service) configured in Supabase — **P0**. Supabase's built-in email service is meant for testing: it only delivers to your own team's addresses and is tightly rate-limited, so public sign-up fails without custom SMTP. The sign-in email template uses `{{ .Token }}` so people receive a 6-digit code. The built-in emails can't be edited and hold only a link, so sign-in accepts both |
+| Email delivery | Our server gets the 6-digit code from Supabase (`auth.admin.generateLink`, which emails nothing) and sends it itself through Resend, from the template `emails/sign-in-code.html` — **P0**. One email serves signing up, confirming the address and signing in. Supabase's built-in emails aren't used: they can't be edited, hold only a link and are tightly rate-limited. Our server limits how many codes can be asked for, since Supabase limits only its own emails. Public sign-up needs `EMAIL_FROM` on a domain verified at Resend |
 | Bot protection | CAPTCHA on the sign-in form (Cloudflare Turnstile or hCaptcha, both supported by Supabase Auth) — P1 |
 | Next.js integration | `@supabase/ssr`: a server client that reads and writes the auth cookies; the middleware/proxy refreshes the session on each request |
-| Phone app | Signs in through our own API, never to Supabase directly. It keeps the session and refresh tokens in the phone's secure storage; the emailed link opens the app at `tuitionsetu://auth` and works only on the phone that asked for it |
+| Phone app | Signs in through our own API, never to Supabase directly. It keeps the session and refresh tokens in the phone's secure storage |
 | Verifying the user on the server | Always `supabase.auth.getUser()`, or `getClaims()` when asymmetric JWT signing keys are enabled. Never trust `getSession()` alone on the server: it reads the cookie without re-validating it |
 | Sessions | Short-lived access token plus refresh token in HttpOnly cookies set by the server client. **Sign out** ends this device; **Sign out everywhere** revokes all refresh tokens |
 | Multi-factor | TOTP for owners (P2); once enabled, owner-only actions require a session at assurance level AAL2 |
@@ -1279,9 +1279,10 @@ Rules:
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | Browser and server clients |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (older projects: anon key) | Public by design — safe **only** because RLS is on everywhere | Auth flows |
-| `SUPABASE_SECRET_KEY` (older projects: service-role key) | Server and scripts only; never `NEXT_PUBLIC_`; never on a request path | Migrations, admin scripts, sending invitations |
+| `SUPABASE_SECRET_KEY` (older projects: service-role key) | Server and scripts only; never `NEXT_PUBLIC_`; on one request path only, making a sign-in code (`newSignInCode`) | Sign-in codes, migrations, admin scripts |
 | `DATABASE_URL` | Server only | Drizzle through the Supabase pooler. With transaction-mode pooling, disable prepared statements (`prepare: false`) |
 | `STORAGE_BUCKET` | Server | `register-photos` |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Server only | Sending sign-in codes (§19.3) |
 | `OPENAI_COMPAT_BASE_URL`, `OPENAI_COMPAT_API_KEY` | Server only | Hosted inference endpoint (§19.8) |
 | `PREVIEW_INSTANCE`, `AI_QUOTA_*` | Server | Preview banner and quotas (§19.14) |
 
@@ -1317,7 +1318,7 @@ A build step searches the client bundle (`.next/static`) for the secret key's pr
 
 For the hackathon (P0):
 
-- [ ] Public sign-up works with a never-used email address (custom SMTP delivers the code)
+- [ ] Public sign-up works with a never-used email address (Resend delivers the code)
 - [ ] New visitor → privacy notice → workspace → sample students → first draft in under 5 minutes, on desktop and on a phone
 - [x] RLS enabled on every table; `check:rls` passes
 - [x] Tested: a member of workspace A can't read, insert, update or delete anything in workspace B, for every table
@@ -1350,7 +1351,7 @@ Later (P1/P2):
 
 1. Create the Supabase project in Ireland (`eu-west-1`).
 2. `npm run db:hosted:migrate` (tables, RLS policies, helper functions, triggers).
-3. Auth settings: site URL and redirect URLs; sign-in email template with `{{ .Token }}`; custom SMTP; Google provider (P1); CAPTCHA (P1).
+3. Auth settings: site URL and redirect URLs; email OTP length 6 and expiry 600 s; Google provider (P1); CAPTCHA (P1).
 4. Private `register-photos` bucket and its policies (P1, with photo capture).
 5. Set the hosting environment variables (§19.9) with `APP_MODE=hosted` and `PREVIEW_INSTANCE=true`.
 6. Deploy, then run `check:rls` and `lib/db/hosted.test.ts` (with `TEST_DATABASE_URL`) against the live project.

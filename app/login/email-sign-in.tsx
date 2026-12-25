@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
-import { Banner } from "@/components/ts/banner";
 import { FieldError, helpClass, inputClass, labelClass } from "@/components/ts/field";
 import { Key } from "@/components/ts/key";
 import { Logo } from "@/components/ts/logo";
@@ -14,8 +13,8 @@ import { enterCode, sendEmail } from "./email-actions";
 /** Supabase sends one address at most one email a minute. */
 const RESEND_AFTER_S = 60;
 
-/** H2 and H3 (HD2 on the laptop). The email always has a link; it has a code too once the project has its own template. */
-export function EmailSignIn({ linkFailed }: { linkFailed: boolean }) {
+/** H2 and H3 (HD2 on the laptop). */
+export function EmailSignIn() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
@@ -77,7 +76,6 @@ export function EmailSignIn({ linkFailed }: { linkFailed: boolean }) {
                 </h1>
                 <p className="text-[17px] leading-normal text-muted-foreground">New here? The same steps create your account.</p>
               </div>
-              {linkFailed && !error && <Banner variant="caution">That link didn&apos;t work. It opens once, in the browser you asked from. Ask for a new one here.</Banner>}
               <div className="flex flex-col gap-2">
                 <label htmlFor="sign-in-email" className={labelClass}>
                   Email address
@@ -95,11 +93,11 @@ export function EmailSignIn({ linkFailed }: { linkFailed: boolean }) {
                 />
                 {error && <FieldError id="sign-in-msg">{error}</FieldError>}
                 <span id="sign-in-help" className={helpClass}>
-                  We&apos;ll email you a link to sign in with. No password to remember.
+                  We&apos;ll email you a 6-digit code. No password to remember.
                 </span>
               </div>
               <Key type="submit" size="big" disabled={pending || !email.trim()}>
-                {pending ? "Sending…" : "Email me a link"}
+                {pending ? "Sending…" : "Email me a code"}
               </Key>
               <p className="text-center text-sm leading-[1.45] text-muted-foreground">
                 We use your email only to sign you in.{" "}
@@ -122,18 +120,19 @@ export function EmailSignIn({ linkFailed }: { linkFailed: boolean }) {
                   Check your email
                 </h1>
                 <p className="text-[17px] leading-normal text-muted-foreground">
-                  We sent a sign-in email to <strong className="font-bold text-ink-strong">{maskEmail(email)}</strong>. Open its link in this browser. If it shows a 6-digit code, you can type that here instead.
+                  We sent a 6-digit code to <strong className="font-bold text-ink-strong">{maskEmail(email)}</strong>.
                 </p>
               </div>
               <div className="flex flex-col gap-2">
                 <label htmlFor="sign-in-code" className={labelClass}>
-                  Sign-in code, if there is one
+                  6-digit code
                 </label>
                 <input
                   id="sign-in-code"
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
+                  autoFocus
                   value={code}
                   onChange={(e) => setCode(pinDigits(e.target.value))}
                   aria-invalid={error !== null}
@@ -147,7 +146,7 @@ export function EmailSignIn({ linkFailed }: { linkFailed: boolean }) {
               </Key>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <Key variant="text" onClick={send} disabled={pending || wait > 0} className="border-0 bg-transparent px-1">
-                  {wait > 0 ? `Resend in ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, "0")}` : "Send another email"}
+                  {wait > 0 ? `Resend in ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, "0")}` : "Send another code"}
                 </Key>
                 <Key
                   variant="text"

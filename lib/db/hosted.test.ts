@@ -19,6 +19,8 @@ vi.stubEnv("APP_MODE", "hosted");
 vi.stubEnv("DATABASE_URL", url);
 vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
 vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test");
+vi.stubEnv("SUPABASE_SECRET_KEY", "test");
+vi.stubEnv("RESEND_API_KEY", "test");
 vi.stubEnv("APP_URL", "http://localhost:3000");
 vi.stubEnv("AI_PROVIDER_NAME", "Test");
 

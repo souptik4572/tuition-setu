@@ -178,10 +178,8 @@ export type MobileApi = {
   login(secret: string): Promise<{ ok: true; token: string } | LoginFailure>;
   setup(profile: SetupProfile, secret: Secret): Promise<ActionResult<{ token: string }>>;
   // Before signing in, hosted.
-  sendSignInEmail(email: string): Promise<ActionResult<{ verifier: string }>>;
+  sendSignInEmail(email: string): Promise<ActionResult<null>>;
   signInWithCode(email: string, code: string): Promise<ActionResult<PhoneSession>>;
-  /** `code` came with the emailed link; `verifier` proves this phone asked for that email. */
-  signInWithLink(code: string, verifier: string): Promise<ActionResult<PhoneSession>>;
   refreshSession(refreshToken: string): Promise<PhoneSession>;
   // Signed in, but with no workspace yet.
   createWorkspace(input: NewWorkspace): Promise<ActionResult<null>>;

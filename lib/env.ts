@@ -39,7 +39,7 @@ const schema = z
     APP_URL: z.url().optional(),
     AI_PROVIDER_NAME: z.string().optional(),
     RESEND_API_KEY: z.string().optional(),
-    EMAIL_FROM: z.string().optional(),
+    EMAIL_FROM: z.string().default("TuitionSetu <onboarding@resend.dev>"),
   })
   .superRefine((env, ctx) => {
     const need = (key: keyof typeof env, when: string) => {
@@ -49,7 +49,7 @@ const schema = z
     if (env.AI_PROVIDER === "anthropic") need("ANTHROPIC_API_KEY", "AI_PROVIDER=anthropic");
     if (env.AI_PROVIDER === "openai-compatible") need("OPENAI_COMPAT_BASE_URL", "AI_PROVIDER=openai-compatible");
     if (env.APP_MODE === "hosted") {
-      for (const key of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "DATABASE_URL", "APP_URL", "AI_PROVIDER_NAME"] as const) {
+      for (const key of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY", "DATABASE_URL", "APP_URL", "AI_PROVIDER_NAME", "RESEND_API_KEY"] as const) {
         need(key, "APP_MODE=hosted");
       }
     }

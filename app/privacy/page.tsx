@@ -20,7 +20,7 @@ export default async function PrivacyPage() {
         "A record of actions, such as when an update was approved or sent, and how long each AI request took. It never holds the text of a note or message.",
       ],
     },
-    { title: "Where", text: ["In a database in Ireland, run by Supabase, which also sends your sign-in emails. It travels there encrypted."] },
+    { title: "Where", text: ["In a database in Ireland, run by Supabase. It travels there encrypted. Your sign-in emails are sent by Resend, which sees your email address and nothing else from here."] },
     {
       title: "Who can see it",
       text: ["People in your workspace. No other tutor can: the database itself checks who is asking, on every request.", "Whoever runs this TuitionSetu can reach the database when they need to look after it."],

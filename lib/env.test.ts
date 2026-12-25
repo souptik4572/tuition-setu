@@ -5,9 +5,11 @@ const hosted = {
   APP_MODE: "hosted",
   NEXT_PUBLIC_SUPABASE_URL: "https://abc.supabase.co",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
+  SUPABASE_SECRET_KEY: "sb_secret_x",
   DATABASE_URL: "postgres://u:p@host:6543/postgres",
   APP_URL: "https://tuitionsetu.tech",
   AI_PROVIDER_NAME: "DigitalOcean",
+  RESEND_API_KEY: "re_x",
   AI_PROVIDER: "openai-compatible",
   OPENAI_COMPAT_BASE_URL: "https://inference.example.com/v1",
 };
@@ -50,7 +52,7 @@ describe("parseEnv", () => {
 
   it("names every missing hosted setting in one readable error", () => {
     expect(() => parseEnv({ APP_MODE: "hosted" })).toThrowError(
-      /NEXT_PUBLIC_SUPABASE_URL: required when APP_MODE=hosted[\s\S]*DATABASE_URL[\s\S]*APP_URL[\s\S]*AI_PROVIDER_NAME/,
+      /NEXT_PUBLIC_SUPABASE_URL: required when APP_MODE=hosted[\s\S]*SUPABASE_SECRET_KEY[\s\S]*DATABASE_URL[\s\S]*APP_URL[\s\S]*AI_PROVIDER_NAME[\s\S]*RESEND_API_KEY/,
     );
   });
 
