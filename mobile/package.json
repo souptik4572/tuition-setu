@@ -53,5 +53,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.23"
+    },
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
+  },
   "private": true
 }
