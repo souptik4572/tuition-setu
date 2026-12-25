@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { LANGUAGE_LABEL } from "@/lib/schemas/common";
 import { passphraseLength, PASSPHRASE_MIN, validateSecret } from "@/lib/schemas/secret";
-import type { Language, Tone } from "@/lib/mobile/contract";
 import { Bridge } from "~/components/bridge";
-import { Choice, Choices, Field } from "~/components/field";
+import { Field } from "~/components/field";
 import { Key } from "~/components/key";
-import { MessagePreview } from "~/components/message-preview";
+import { MessageStyle, profileOf, STYLE_START } from "~/components/message-style";
 import { PinPad } from "~/components/pin-pad";
 import { Screen, TaskBar } from "~/components/screen";
 import { T } from "~/components/text";
@@ -21,22 +19,16 @@ export default function Setup() {
   const { act, busy } = useAct();
   const { data: hello } = useQuery("hello", []);
   const [step, setStep] = useState<"welcome" | "sound" | "pin">("welcome");
-  const [name, setName] = useState("");
-  const [called, setCalled] = useState<number | "other" | null>(null);
-  const [other, setOther] = useState("");
-  const [tone, setTone] = useState<Tone>("warm");
-  const [language, setLanguage] = useState<Language>("bn");
+  const [style, setStyle] = useState(STYLE_START);
   const [kind, setKind] = useState<"pin" | "passphrase">("pin");
   const [first, setFirst] = useState("");
   const [value, setValue] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
-  const forms = w.setup.calledAs(name.trim().split(/\s+/)[0]);
-  const signature = called === "other" ? other.trim() : called === null ? "" : forms[called];
-  const missing = !name.trim() ? w.setup.needName : !signature ? w.setup.needSignOff : null;
+  const { missing, profile } = profileOf(w, style);
 
   const finish = async (secret: string) => {
-    const done = await act(() => call("setup", { displayName: name.trim(), signature, subjects: [], defaultLanguage: language, tone, reportDay: 0, includeFeeReminders: true }, { kind, value: secret }));
+    const done = await act(() => call("setup", profile, { kind, value: secret }));
     if (!done) {
       setValue("");
       return setFirst("");
@@ -79,36 +71,7 @@ export default function Setup() {
       <Screen top={<TaskBar onBack={() => setStep("welcome")} right={<T color="softInk">{w.setup.step(1)}</T>} />} dock={<Key size="big" label={missing ?? w.setup.continue} disabled={!!missing} onPress={() => setStep("pin")} />}>
         <View style={{ paddingHorizontal: 20, gap: 20 }}>
           <T v="title">{w.setup.soundTitle}</T>
-          <Field label={w.setup.yourName} value={name} onChangeText={setName} autoComplete="name" maxLength={80} />
-          {!!name.trim() && (
-            <View style={{ gap: 8 }}>
-              <T v="label">{w.setup.called}</T>
-              <Choices>
-                {forms.map((form, i) => (
-                  <Choice key={i} label={form} chosen={called === i} onPress={() => setCalled(i)} />
-                ))}
-                <Choice label={w.setup.somethingElse} chosen={called === "other"} onPress={() => setCalled("other")} />
-              </Choices>
-              {called === "other" && <Field label={w.setup.signOff} value={other} onChangeText={setOther} maxLength={80} autoFocus />}
-            </View>
-          )}
-          <View style={{ gap: 8 }}>
-            <T v="label">{w.setup.tone}</T>
-            <Choices>
-              {(["warm", "neutral", "formal"] as const).map((t) => (
-                <Choice key={t} label={w.settings.tones[t]} chosen={tone === t} onPress={() => setTone(t)} />
-              ))}
-            </Choices>
-          </View>
-          <View style={{ gap: 8 }}>
-            <T v="label">{w.setup.parentsRead}</T>
-            <Choices>
-              {(["bn", "en", "hi"] as const).map((l) => (
-                <Choice key={l} label={LANGUAGE_LABEL[l]} chosen={language === l} onPress={() => setLanguage(l)} />
-              ))}
-            </Choices>
-          </View>
-          <MessagePreview language={language} tone={tone} signature={signature} />
+          <MessageStyle value={style} onChange={setStyle} />
         </View>
       </Screen>
     );

@@ -5,6 +5,8 @@ import { useSyncExternalStore } from "react";
 // and read different languages. Nothing about students is stored, except the note being typed.
 const DEFAULTS = {
   server: "",
+  /** The server is the hosted version, where people sign in by email, and not a tutor's laptop. */
+  hosted: false,
   locale: "en" as "en" | "bn",
   theme: "phone" as "phone" | "light" | "dark",
   /** The note being written, until it's saved. */

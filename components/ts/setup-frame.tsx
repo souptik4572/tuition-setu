@@ -5,9 +5,11 @@ import { Logo } from "./logo";
 
 // Phone and Try it join the list once M18 builds them (D-28).
 const STEPS = ["About you", "PIN", "AI check", "Students"];
+/** Hosted mode's (§19.4). */
+export const ONBOARDING_STEPS = ["Before you start", "Your workspace", "Students"];
 
 /** The setup wizard's page frame (G1, G2, D1): header, step list, then the form and its side panel. */
-export function SetupFrame({ step, children }: { step?: number; children: ReactNode }) {
+export function SetupFrame({ step, steps = STEPS, children }: { step?: number; steps?: string[]; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b-2 border-hairline">
@@ -15,24 +17,24 @@ export function SetupFrame({ step, children }: { step?: number; children: ReactN
           <Logo />
           {step && (
             <span className="text-[15px] text-muted-foreground">
-              Setting up · step {step} of {STEPS.length}
+              Setting up · step {step} of {steps.length}
             </span>
           )}
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-[1096px] flex-col gap-7 px-4 pt-8 pb-16">
-        {step && <SetupSteps current={step} />}
+        {step && <SetupSteps steps={steps} current={step} />}
         {children}
       </main>
     </div>
   );
 }
 
-function SetupSteps({ current }: { current: number }) {
+function SetupSteps({ steps, current }: { steps: string[]; current: number }) {
   return (
     <nav aria-label="Setup steps">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-2.5">
-        {STEPS.map((label, i) => {
+        {steps.map((label, i) => {
           const n = i + 1;
           const state = n < current ? "done" : n === current ? "current" : "next";
           return (

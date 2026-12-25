@@ -9,15 +9,15 @@ const sections = [
   { href: "/", label: "Home", match: (p: string) => p === "/" },
   { href: "/cycles/current", label: "Review", match: (p: string) => p.startsWith("/cycles") },
   { href: "/students", label: "Students", match: (p: string) => p.startsWith("/students") },
-  { href: "/phone", label: "Phone", match: (p: string) => p.startsWith("/phone") },
+  { href: "/phone", label: "Phone", match: (p: string) => p.startsWith("/phone"), localOnly: true },
   // Settings joins once it's built (M11, cut from the MVP; IMPL §1.1).
 ];
 
-export function DesktopNav() {
+export function DesktopNav({ hosted }: { hosted: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="flex flex-1 flex-wrap gap-1">
-      {sections.map((s) => {
+      {sections.filter((s) => !(hosted && s.localOnly)).map((s) => {
         const current = s.match(path);
         return (
           <Link

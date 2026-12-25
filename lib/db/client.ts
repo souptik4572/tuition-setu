@@ -13,6 +13,8 @@ const g = globalThis as typeof globalThis & { __tsLocalDb?: Local; __tsHostedDb?
 const activeTx = (g.__tsDbTx ??= new AsyncLocalStorage<Db>());
 
 async function localDb(): Promise<Local> {
+  // The file may hold a tutor's own local students; nobody signed in to the hosted version may reach it.
+  if (env.APP_MODE === "hosted") throw new Error("There is no local database in hosted mode.");
   // Dynamic import, so hosted builds never load the native better-sqlite3 module (§19.2).
   g.__tsLocalDb ??= (await import("./sqlite")).openSqlite(env.DATABASE_PATH);
   return g.__tsLocalDb;

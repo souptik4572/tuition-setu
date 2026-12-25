@@ -9,6 +9,7 @@ import { ErrorSummary } from "@/components/ts/error-summary";
 import { FieldError, helpClass, inputClass, labelClass } from "@/components/ts/field";
 import { Key } from "@/components/ts/key";
 import { PhoneField, phoneInputValue } from "@/components/ts/phone-field";
+import { unreachable } from "@/lib/client/unreachable";
 import type { Student } from "@/lib/db/queries/students";
 import { LANGUAGE_LABEL, type Language } from "@/lib/schemas/common";
 import { StudentInput } from "@/lib/schemas/student";
@@ -173,7 +174,7 @@ export function StudentForm({
         }
         onSaved({ id: result.data.id, fullName: parsed.data.fullName, another });
       } catch {
-        setError("TuitionSetu couldn't save that. Check that it's still running on the laptop, then try again. What you typed is kept.");
+        setError(`${unreachable("save that")} What you typed is kept.`);
       }
     });
   };

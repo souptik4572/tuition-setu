@@ -11,12 +11,12 @@ import { MessageBubble } from "@/components/ts/message-bubble";
 import { Modal, ModalClose, modalIcon } from "@/components/ts/modal";
 import { StatusChip } from "@/components/ts/status-chip";
 import type { ActionResult } from "@/lib/auth/types";
+import { unreachable } from "@/lib/client/unreachable";
 import { LANGUAGE_LABEL, type Language } from "@/lib/schemas/common";
 import { cn } from "@/lib/utils";
 import { approveDraft, completeCycle, dismissFlag, editDraft, markSent, restoreFlag, skipStudent, unapproveDraft, unskipStudent } from "../actions";
 import type { ReviewDetail, ReviewRow } from "../data";
 
-const UNREACHABLE = "TuitionSetu couldn't do that. Check that it's still running on the laptop, then try again.";
 const LANGUAGE_NAME: Record<Language, string> = { en: "English", bn: "Bengali", hi: "Hindi" };
 const initials = (name: string) =>
   name
@@ -41,7 +41,7 @@ type Review = {
 async function streamDraft(cycleId: string, studentId: string, signal: AbortSignal, onText: (text: string) => void): Promise<string | null> {
   const res = await fetch("/api/drafts/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cycleId, studentId }), signal });
   if (res.status === 409) return "There's nothing new to write from. Add a note first.";
-  if (!res.ok || !res.body) return UNREACHABLE;
+  if (!res.ok || !res.body) return unreachable("do that");
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   let error: string | null = null;
@@ -51,7 +51,7 @@ async function streamDraft(cycleId: string, studentId: string, signal: AbortSign
       const event = JSON.parse(buffer.slice(0, nl)) as { type: string; text?: string; message?: string };
       buffer = buffer.slice(nl + 1);
       if (event.type === "token") onText(event.text ?? "");
-      if (event.type === "error") error = event.message ?? UNREACHABLE;
+      if (event.type === "error") error = event.message ?? unreachable("do that");
     }
   }
   return error;
@@ -81,7 +81,7 @@ export function ReviewScreen({ review, canAct }: { review: Review; canAct: boole
       const error = await streamDraft(cycle.id, studentId, controller.signal, (text) => setWriting((w) => w && { ...w, text: w.text + text }));
       if (error) setErrors((e) => ({ ...e, [studentId]: error }));
     } catch {
-      if (!controller.signal.aborted) setErrors((e) => ({ ...e, [studentId]: UNREACHABLE }));
+      if (!controller.signal.aborted) setErrors((e) => ({ ...e, [studentId]: unreachable("do that") }));
     } finally {
       abort.current = null;
       setWriting(null);
@@ -294,7 +294,7 @@ function StudentUpdate({
     startTransition(async () => {
       setActionError(null);
       const result = await action().catch(() => null);
-      if (!result?.ok) return setActionError(result?.error.message ?? UNREACHABLE);
+      if (!result?.ok) return setActionError(result?.error.message ?? unreachable("do that"));
       after?.();
     });
 

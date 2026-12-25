@@ -1,16 +1,14 @@
 // The hosted database, end to end: the real migrations, the real driver and the real withDb. It runs
 // on an in-process Postgres; TEST_DATABASE_URL points it at a migrated Supabase project instead,
 // where it deletes the workspaces it made. Add ?max=6 there: both pools share its 15 connections.
-import { PGlite } from "@electric-sql/pglite";
-import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { sql } from "drizzle-orm";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
 import type { TransactionSql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Ctx, Role } from "@/lib/auth/types";
 import { WorkspaceSettings } from "@/lib/schemas/settings";
 import { StudentInput } from "@/lib/schemas/student";
 import { openPostgres } from "./pg";
+import { startTestPostgres } from "./test-postgres";
 
 const PORT = 20_000 + (process.pid % 20_000);
 const live = process.env.TEST_DATABASE_URL;
@@ -40,26 +38,13 @@ const app = async () => ({
 type App = Awaited<ReturnType<typeof app>>;
 
 let hosted: App;
-let server: PGLiteSocketServer | undefined;
-const { client: admin, db: adminDb } = openPostgres(url);
+let server: Awaited<ReturnType<typeof startTestPostgres>> | undefined;
+const { client: admin } = openPostgres(url);
 const made: string[] = [];
 
 beforeAll(async () => {
   if (!live) {
-    const pglite = await PGlite.create();
-    // What Supabase sets up in every project.
-    await pglite.exec(`
-      create role anon nologin;
-      create role authenticated nologin;
-      alter default privileges in schema public grant all on tables to anon, authenticated;
-      create schema auth;
-      grant usage on schema auth to anon, authenticated;
-      create function auth.uid() returns uuid language sql stable
-        as $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
-    `);
-    server = new PGLiteSocketServer({ db: pglite, port: PORT, host: "127.0.0.1", maxConnections: 20 });
-    await server.start();
-    await migrate(adminDb, { migrationsFolder: "supabase/migrations" });
+    server = await startTestPostgres(PORT);
   }
   hosted = await app();
 }, 30_000);
@@ -327,7 +312,7 @@ describe("roles", () => {
 
   it("runs a real query as the database's own user, not the owner", async () => {
     const a = await tutor("A");
-    const [row] = await hosted.withDb(a, async (db) => (await (db as unknown as typeof adminDb).execute<{ role: string }>(sql`select current_user as role`)) as { role: string }[]);
+    const [row] = await hosted.withDb(a, async (db) => (await (db as unknown as ReturnType<typeof openPostgres>["db"]).execute<{ role: string }>(sql`select current_user as role`)) as { role: string }[]);
     expect(row.role).toBe("authenticated");
     const [after] = await admin`select current_user as role`;
     expect(after.role).toBe("postgres");

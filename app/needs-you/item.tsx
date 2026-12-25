@@ -9,6 +9,7 @@ import { Key, KeyLink } from "@/components/ts/key";
 import { PhoneField } from "@/components/ts/phone-field";
 import { useToast } from "@/components/ts/toast";
 import type { ActionResult } from "@/lib/auth/types";
+import { unreachable } from "@/lib/client/unreachable";
 import type { NeedsYouItem, StudentOption } from "@/lib/pipeline/needs-you";
 import { LANGUAGE_LABEL, type Language } from "@/lib/schemas/common";
 import { StudentInput } from "@/lib/schemas/student";
@@ -17,7 +18,6 @@ import { cn } from "@/lib/utils";
 import { answerFeePrompt, resolveEntry, setEntryScore, undoResolve, type Choice } from "./actions";
 import { ItemIcon } from "./inbox";
 
-const UNREACHABLE = "TuitionSetu couldn't save that. Check that it's still running on the laptop, then try again.";
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 // Keys hold one line; these carry a student's name, which can be long.
 const WRAP = "h-auto min-h-14 whitespace-normal py-3 text-center";
@@ -208,7 +208,7 @@ export function ItemDetail({
     startTransition(async () => {
       setError(null);
       const result = await action().catch(() => null);
-      if (!result?.ok) return setError(result?.error.message ?? UNREACHABLE);
+      if (!result?.ok) return setError(result?.error.message ?? unreachable("save that"));
       done(result.data);
     });
 

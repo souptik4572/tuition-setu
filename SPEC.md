@@ -1136,9 +1136,10 @@ The interfaces live in `lib/db`, `lib/auth`, `lib/storage` and `lib/ai`. No page
 | Topic | Decision |
 |---|---|
 | Sign-in methods | Email one-time code (6 digits) — **P0**, no per-message cost. Google sign-in — **P1**. Phone OTP — P2 (needs an SMS provider and costs per message). Sign-up and sign-in are the same flow: a new email creates the account |
-| Email delivery | Custom SMTP (a transactional email service) configured in Supabase — **P0**. Supabase's built-in email service is meant for testing: it only delivers to your own team's addresses and is tightly rate-limited, so public sign-up fails without custom SMTP. The sign-in email template uses `{{ .Token }}` so people receive a 6-digit code rather than a link |
+| Email delivery | Custom SMTP (a transactional email service) configured in Supabase — **P0**. Supabase's built-in email service is meant for testing: it only delivers to your own team's addresses and is tightly rate-limited, so public sign-up fails without custom SMTP. The sign-in email template uses `{{ .Token }}` so people receive a 6-digit code. The built-in emails can't be edited and hold only a link, so sign-in accepts both |
 | Bot protection | CAPTCHA on the sign-in form (Cloudflare Turnstile or hCaptcha, both supported by Supabase Auth) — P1 |
 | Next.js integration | `@supabase/ssr`: a server client that reads and writes the auth cookies; the middleware/proxy refreshes the session on each request |
+| Phone app | Signs in through our own API, never to Supabase directly. It keeps the session and refresh tokens in the phone's secure storage; the emailed link opens the app at `tuitionsetu://auth` and works only on the phone that asked for it |
 | Verifying the user on the server | Always `supabase.auth.getUser()`, or `getClaims()` when asymmetric JWT signing keys are enabled. Never trust `getSession()` alone on the server: it reads the cookie without re-validating it |
 | Sessions | Short-lived access token plus refresh token in HttpOnly cookies set by the server client. **Sign out** ends this device; **Sign out everywhere** revokes all refresh tokens |
 | Multi-factor | TOTP for owners (P2); once enabled, owner-only actions require a session at assurance level AAL2 |
@@ -1150,7 +1151,7 @@ The interfaces live in `lib/db`, `lib/auth`, `lib/storage` and `lib/ai`. No page
 ### 19.4 Hosted journey (replaces local Stages A–C; D–F unchanged)
 
 1. **Sign up** with an email code or Google.
-2. **Privacy notice:** where data is stored (Supabase, Ireland region), that AI runs on TuitionSetu's own servers, who can see the data, and how to delete it. Must be accepted to continue; acceptance is recorded in `audit_events`.
+2. **Privacy notice:** where data is stored (Supabase, Ireland region), which AI company reads the notes and what it is sent, who can see the data, and how to delete it. Must be accepted to continue; acceptance is recorded in `audit_events`.
 3. **Create a workspace:** name ("Mita's Tuition"), timezone, default language, tone, report day. The creator becomes its `owner`. One database function writes the workspace and the owner membership in the same transaction.
 4. **Profile:** display name and message signature, per member, so each teacher signs their own messages.
 5. **Add students**: **Load sample students** (P0, §19.14), add your own (P0), or **Import from your laptop** (P1, §19.11).

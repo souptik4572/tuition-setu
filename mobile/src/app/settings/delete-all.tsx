@@ -1,15 +1,17 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { Field } from "~/components/field";
 import { Key } from "~/components/key";
 import { Screen, TaskBar, Waiting } from "~/components/screen";
 import { SecretEntry } from "~/components/secret-entry";
 import { T } from "~/components/text";
 import { toast } from "~/components/toast";
 import { useWords } from "~/i18n";
-import { call, setToken } from "~/lib/api";
+import { call, setNoWorkspace, setToken } from "~/lib/api";
 import { setPref } from "~/lib/prefs";
-import { useQuery } from "~/lib/query";
+import { clearCache, useQuery } from "~/lib/query";
+import { useAct } from "~/lib/use-act";
 import { stopWriting } from "~/lib/writer";
 
 export default function DeleteAll() {
@@ -17,7 +19,10 @@ export default function DeleteAll() {
   const router = useRouter();
   const [sure, setSure] = useState(false);
   const { data: hello, failure, refetch } = useQuery("hello", []);
-  if (!hello) return <Waiting failure={failure} onRetry={() => void refetch()} />;
+  const { data: me } = useQuery("me", []);
+  const [name, setName] = useState("");
+  const { act, busy } = useAct();
+  if (!hello || !me) return <Waiting failure={failure} onRetry={() => void refetch()} />;
   if (!sure)
     return (
       <Screen
@@ -35,6 +40,24 @@ export default function DeleteAll() {
         </View>
       </Screen>
     );
+  if (hello.hosted) {
+    const right = name.trim() === me.workspace;
+    const remove = async () => {
+      if (!(await act(() => call("deleteEverything", me.workspace)))) return;
+      stopWriting();
+      setPref("noteDraft", "");
+      clearCache();
+      setNoWorkspace(true);
+    };
+    return (
+      <Screen top={<TaskBar onBack={() => setSure(false)} />} dock={<Key size="big" variant="danger" label={w.settings.deleteAll} disabled={busy || !right} onPress={() => void remove()} />}>
+        <View style={{ paddingHorizontal: 20, gap: 12 }}>
+          <T v="title">{w.settings.deleteAllName(me.workspace)}</T>
+          <Field accessibilityLabel={w.settings.deleteAllName(me.workspace)} value={name} onChangeText={setName} autoCapitalize="none" autoCorrect={false} />
+        </View>
+      </Screen>
+    );
+  }
   return (
     <Screen top={<TaskBar onBack={() => setSure(false)} />}>
       <View style={{ paddingHorizontal: 20, gap: 12 }}>

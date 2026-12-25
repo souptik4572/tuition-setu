@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import type { Hello } from "@/lib/mobile/contract";
 import { useWords } from "~/i18n";
-import { call, Failure, setToken, type FailureKind } from "~/lib/api";
+import { call, Failure, hello as askHello, setToken, signOut, type FailureKind } from "~/lib/api";
 import { askBiometrics } from "~/lib/lock";
 import { usePref } from "~/lib/prefs";
 import { AppMark } from "./app-mark";
@@ -13,16 +13,17 @@ import { SecretEntry } from "./secret-entry";
 import { Sheet, SheetBody } from "./sheet";
 import { T } from "./text";
 
-/** Signing in, and the app lock. With the lock on, a fingerprint opens the session this phone already has. */
+/** Signing in, and the app lock. With the lock on, a fingerprint opens the session this phone already has. The hosted version has no PIN, so there it's only the lock. */
 export function UnlockScreen({ onBiometrics, onUnlocked, onNotSetUp }: { onBiometrics?: () => void; onUnlocked?: () => void; onNotSetUp?: () => void }) {
   const w = useWords();
   const [server] = usePref("server");
+  const [hosted] = usePref("hosted");
   const [hello, setHello] = useState<Hello | null>(null);
   const [failure, setFailure] = useState<FailureKind | null>(null);
   const [forgot, setForgot] = useState(false);
   const load = useCallback(async () => {
     try {
-      const answer = await call("hello");
+      const answer = await askHello();
       setFailure(null);
       if (answer.setUp) setHello(answer);
       else onNotSetUp?.();
@@ -49,8 +50,8 @@ export function UnlockScreen({ onBiometrics, onUnlocked, onNotSetUp }: { onBiome
         <T v="headline" style={{ marginTop: 16 }}>
           {hello?.firstName ? w.unlock.hello(hello.firstName) : "TuitionSetu"}
         </T>
-        {hello && <T style={{ fontSize: 17, lineHeight: 26 }}>{hello.kind === "pin" ? w.unlock.enter : w.unlock.enterPassphrase}</T>}
-        {hello && (
+        {hello && !hosted && <T style={{ fontSize: 17, lineHeight: 26 }}>{hello.kind === "pin" ? w.unlock.enter : w.unlock.enterPassphrase}</T>}
+        {hello && !hosted && (
           <SecretEntry
             key={hello.lockedForMs}
             kind={hello.kind}
@@ -66,7 +67,8 @@ export function UnlockScreen({ onBiometrics, onUnlocked, onNotSetUp }: { onBiome
           />
         )}
         {onBiometrics && <Key variant="secondary" icon={Fingerprint} label={w.unlock.biometric} onPress={() => void biometrics()} style={{ marginTop: 16 }} />}
-        {hello && <Key variant="text" label={hello.kind === "pin" ? w.unlock.forgot : w.unlock.forgotPassphrase} onPress={() => setForgot(true)} style={{ marginTop: 8 }} />}
+        {hosted && <Key variant="text" label={w.signIn.again} onPress={() => void signOut()} style={{ marginTop: 8 }} />}
+        {hello && !hosted && <Key variant="text" label={hello.kind === "pin" ? w.unlock.forgot : w.unlock.forgotPassphrase} onPress={() => setForgot(true)} style={{ marginTop: 8 }} />}
       </View>
       {failure && <Problem failure={failure} onRetry={() => void load()} />}
       <Sheet overLock open={forgot} onClose={() => setForgot(false)} title={w.unlock.forgotTitle}>

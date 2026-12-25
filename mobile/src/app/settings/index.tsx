@@ -9,10 +9,11 @@ import { T } from "~/components/text";
 import { toast } from "~/components/toast";
 import { useWords } from "~/i18n";
 import { useDates } from "~/i18n/dates";
-import { call, setToken } from "~/lib/api";
+import { call, setToken, signOut } from "~/lib/api";
 import { canUseBiometrics } from "~/lib/lock";
 import { usePref } from "~/lib/prefs";
 import { useQuery } from "~/lib/query";
+import { useAct } from "~/lib/use-act";
 import { allowReminders } from "~/lib/reminders";
 import { stopWriting } from "~/lib/writer";
 import { useColors } from "~/theme";
@@ -44,6 +45,8 @@ export default function Settings() {
   const [locale] = usePref("locale");
   const [theme] = usePref("theme");
   const [server] = usePref("server");
+  const [hosted] = usePref("hosted");
+  const { act } = useAct();
   const [appLock, setAppLock] = usePref("appLock");
   const [reminders, setReminders] = usePref("reminders");
   const [biometrics, setBiometrics] = useState(false);
@@ -56,11 +59,11 @@ export default function Settings() {
   const owner = me.role === "owner";
   const edit = (key: string) => (owner ? () => router.push({ pathname: "/settings/[key]", params: { key } }) : undefined);
 
-  const signOut = async () => {
+  const signOutAll = async () => {
+    if (!(await act(() => call("logoutEverywhere")))) return;
     stopWriting();
-    // Out of reach, the laptop can't end the session, but this phone still forgets it.
-    await call("logout").catch(() => null);
     await setToken(null);
+    toast(w.settings.signOutAllDone);
   };
 
   return (
@@ -111,8 +114,16 @@ export default function Settings() {
       <GroupHeading title={w.settings.data} />
       <SettingRow icon={Cpu} label={w.settings.aiRuns} value={!ai.reachable ? w.settings.aiOff : (ai.cloud ?? (ai.loopback ? w.settings.laptop : w.settings.otherComputer))} onPress={() => router.push("/settings/ai")} />
       <SettingRow icon={Wifi} label={w.settings.address} value={server.replace(/^https?:\/\//, "")} onPress={() => router.push("/connect")} />
-      {owner && <SettingRow icon={Database} label={w.settings.backup} value={me.lastBackupAt ? w.settings.backupLast(dates.dayOf(me.lastBackupAt)) : w.settings.backupNever} onPress={() => router.push("/settings/backup")} />}
-      <SettingRow icon={LogOut} label={w.settings.signOut} onPress={() => void signOut()} />
+      {owner && !hosted && <SettingRow icon={Database} label={w.settings.backup} value={me.lastBackupAt ? w.settings.backupLast(dates.dayOf(me.lastBackupAt)) : w.settings.backupNever} onPress={() => router.push("/settings/backup")} />}
+      <SettingRow
+        icon={LogOut}
+        label={w.settings.signOut}
+        onPress={() => {
+          stopWriting();
+          void signOut();
+        }}
+      />
+      {hosted && <SettingRow icon={LogOut} label={w.settings.signOutAll} onPress={() => void signOutAll()} />}
       {owner && <SettingRow icon={Trash2} label={w.settings.deleteAll} onPress={() => router.push("/settings/delete-all")} />}
     </Screen>
   );

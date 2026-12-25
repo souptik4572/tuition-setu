@@ -5,6 +5,7 @@ import type { ActionResult } from "@/lib/auth/types";
 import { forgetDeleted } from "@/lib/db/client";
 import { updateMemberProfile } from "@/lib/db/queries/members";
 import { deleteWorkspace, getWorkspace, updateWorkspace } from "@/lib/db/queries/workspaces";
+import { env } from "@/lib/env";
 import { SetupProfile, WorkspaceSettings } from "@/lib/schemas/settings";
 import { checkSecret, type LoginResult } from "./auth";
 
@@ -44,9 +45,14 @@ export async function setQualityMode(on: boolean): Promise<ActionResult<null>> {
   });
 }
 
-/** "Delete everything": the PIN is asked again, with the same limits as signing in. Setup opens afterwards. */
+/** "Delete everything": the PIN is asked again, with the same limits as signing in. Hosted has no PIN, so the workspace's name is. Setup opens afterwards. */
 export async function deleteEverything(secret: string): Promise<ActionResult<{ deleted: true } | LoginResult>> {
   return asMember("owner", OWNER, async (ctx): Promise<ActionResult<{ deleted: true } | LoginResult>> => {
+    if (env.APP_MODE === "hosted") {
+      if (secret !== (await getWorkspace(ctx))?.name) return { ok: false, error: { code: "invalid", message: "That isn't your workspace's name. Nothing was deleted." } };
+      await deleteWorkspace(ctx);
+      return { ok: true, data: { deleted: true } };
+    }
     const checked = await checkSecret(secret);
     if (checked && !checked.ok) return { ok: true, data: checked };
     await deleteWorkspace(ctx);

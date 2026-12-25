@@ -1,8 +1,9 @@
 import { and, asc, eq } from "drizzle-orm";
 import { withDb } from "../client";
 import { members } from "../schema";
+import type { SignedInUser } from "@/lib/auth/hosted";
 import type { DbCtx } from "../types";
-import { BEFORE_SIGN_IN, own } from "./scope";
+import { asUser, BEFORE_SIGN_IN, own } from "./scope";
 
 export type Member = typeof members.$inferSelect;
 
@@ -16,6 +17,14 @@ export async function getMember(ctx: DbCtx, memberId: string): Promise<Member | 
  */
 export async function getLocalOwner(): Promise<Member | null> {
   return withDb(BEFORE_SIGN_IN, async (db) => (await db.select().from(members).where(and(eq(members.role, "owner"), eq(members.status, "active"))).limit(1))[0] ?? null);
+}
+
+/** Hosted: where this person works. The oldest one, until there's a way to switch (M17). */
+export async function findMembership(user: SignedInUser): Promise<Member | null> {
+  return withDb(
+    asUser(user),
+    async (db) => (await db.select().from(members).where(and(eq(members.userId, user.sub), eq(members.status, "active"))).orderBy(asc(members.createdAt)).limit(1))[0] ?? null,
+  );
 }
 
 /** For "Only the owner, Mita, can delete a student permanently" (R3-Teacher). */

@@ -9,6 +9,7 @@ import { Banner } from "@/components/ts/banner";
 import { helpClass, labelClass } from "@/components/ts/field";
 import { Key } from "@/components/ts/key";
 import { useNoteDraft } from "@/lib/client/session-draft";
+import { isHosted } from "@/lib/client/unreachable";
 import { formatDay } from "@/lib/util/dates";
 import { cn } from "@/lib/utils";
 import { saveNote } from "./actions";
@@ -27,6 +28,7 @@ export function CaptureForm({ cloud, batches, today }: { cloud: string | null; b
   const [batch, setBatch] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
   const [pending, startTransition] = useTransition();
   const dateInput = useRef<HTMLInputElement>(null);
@@ -37,7 +39,10 @@ export function CaptureForm({ cloud, batches, today }: { cloud: string | null; b
       setError(null);
       try {
         const result = await saveNote({ text, batch, classDate });
-        if (!result.ok) return setError(result.error.message);
+        if (!result.ok) {
+          setSignedOut(result.error.code === "unauthenticated");
+          return setError(result.error.message);
+        }
         setUnreachable(false);
         router.push(`/capture/${result.data.noteId}`);
         setText("");
@@ -129,19 +134,38 @@ export function CaptureForm({ cloud, batches, today }: { cloud: string | null; b
           </span>
         </div>
 
-        {error && <Banner variant="flag">{error}</Banner>}
+        {error && !signedOut && <Banner variant="flag">{error}</Banner>}
+        {error && signedOut && (
+          <Banner
+            variant="caution"
+            action={
+              // A new tab, so this one keeps the note.
+              <a href="/login" target="_blank" rel="noopener" className="inline-flex min-h-11 shrink-0 items-center text-on-caution underline">
+                Sign in
+              </a>
+            }
+          >
+            You were signed out. Your note is safe here: sign in, then come back to this page and save it.
+          </Banner>
+        )}
         {unreachable && (
           <section aria-labelledby="unreachable-title" role="alert" className="flex flex-col gap-3 rounded-lg border-2 border-caution-border bg-caution px-4 py-4 text-on-caution">
             <h2 id="unreachable-title" className="flex items-center gap-2 text-lg font-bold">
               <WifiOff aria-hidden className="size-5" strokeWidth={2.4} />
-              Can&apos;t reach your laptop
+              {isHosted() ? "Can't reach TuitionSetu" : "Can't reach your laptop"}
             </h2>
-            <p className="text-base leading-normal">Your students&apos; details live on the laptop, so the phone needs it nearby. Check these:</p>
-            <ol className="flex list-decimal flex-col gap-1 pl-6 text-base leading-normal">
-              <li>Is the laptop switched on and awake?</li>
-              <li>Is TuitionSetu open on it?</li>
-              <li>Are both on the same home Wi-Fi?</li>
-            </ol>
+            {isHosted() ? (
+              <p className="text-base leading-normal">Check your internet connection.</p>
+            ) : (
+              <>
+                <p className="text-base leading-normal">Your students&apos; details live on the laptop, so the phone needs it nearby. Check these:</p>
+                <ol className="flex list-decimal flex-col gap-1 pl-6 text-base leading-normal">
+                  <li>Is the laptop switched on and awake?</li>
+                  <li>Is TuitionSetu open on it?</li>
+                  <li>Are both on the same home Wi-Fi?</li>
+                </ol>
+              </>
+            )}
             <p className="text-[15px] leading-normal">Your note is kept here until it&apos;s saved. Press Save again to retry.</p>
           </section>
         )}

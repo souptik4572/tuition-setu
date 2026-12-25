@@ -16,7 +16,7 @@ import { AppState, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ToastHost } from "~/components/toast";
 import { UnlockScreen } from "~/components/unlock-screen";
-import { loadToken, useSignedIn } from "~/lib/api";
+import { loadToken, useNoWorkspace, useSignedIn } from "~/lib/api";
 import { setLocked, useLocked } from "~/lib/lock";
 import { getPref, loadPrefs, usePref } from "~/lib/prefs";
 import { clearCache } from "~/lib/query";
@@ -50,6 +50,7 @@ function App() {
   const c = useColors();
   const dark = useIsDark();
   const signedIn = useSignedIn();
+  const noWorkspace = useNoWorkspace();
   const [appLock] = usePref("appLock");
   const locked = useLocked();
   const left = useRef<number | null>(null);
@@ -89,7 +90,7 @@ function App() {
     <View style={{ flex: 1, backgroundColor: c.paper }}>
       <StatusBar style={dark ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
-        <Stack.Protected guard={signedIn} redirectTo="/unlock">
+        <Stack.Protected guard={signedIn && !noWorkspace} redirectTo={signedIn ? "/onboarding" : "/unlock"}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="finish-setup" options={{ gestureEnabled: false }} />
           <Stack.Screen name="capture" />
@@ -114,8 +115,12 @@ function App() {
           <Stack.Screen name="settings/backup" />
           <Stack.Screen name="settings/delete-all" />
         </Stack.Protected>
+        <Stack.Protected guard={signedIn && noWorkspace} redirectTo={signedIn ? "/" : "/unlock"}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
         <Stack.Protected guard={!signedIn} redirectTo="/">
           <Stack.Screen name="unlock" />
+          <Stack.Screen name="auth" />
           <Stack.Screen name="setup" />
         </Stack.Protected>
         <Stack.Screen name="connect" />

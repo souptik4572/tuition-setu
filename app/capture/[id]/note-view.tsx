@@ -10,14 +10,13 @@ import { helpClass, inputClass } from "@/components/ts/field";
 import { Key, KeyLink } from "@/components/ts/key";
 import { StatusChip } from "@/components/ts/status-chip";
 import { undoResolve } from "@/app/needs-you/actions";
+import { unreachable } from "@/lib/client/unreachable";
 import { cn } from "@/lib/utils";
 import { editNote } from "../actions";
 
 export type NoteRow = { id: string; label: string; summary: string; state: "read" | "auto" | "waiting" | "ignored"; asWritten: string };
 
 type NoteData = { id: string; status: string; errorCode: string | null; text: string; typedAt: string; day: string; batch: string | null };
-
-const UNREACHABLE = "TuitionSetu couldn't do that. Check that it's still running on the laptop, then try again.";
 
 function ReadingDots() {
   return (
@@ -91,7 +90,7 @@ export function NoteView({
         if (!res.ok && res.status !== 409) throw new Error(String(res.status));
         router.refresh();
       } catch {
-        setError(UNREACHABLE);
+        setError(unreachable("do that"));
       }
     });
 
@@ -99,14 +98,14 @@ export function NoteView({
     startTransition(async () => {
       setError(null);
       const result = await editNote(note.id, draft).catch(() => null);
-      if (!result?.ok) return setError(result?.error.message ?? UNREACHABLE);
+      if (!result?.ok) return setError(result?.error.message ?? unreachable("do that"));
       setEditing(false);
     });
 
   const undo = (rowId: string) =>
     startTransition(async () => {
       const result = await undoResolve(rowId).catch(() => null);
-      if (!result?.ok) setError(result?.error.message ?? UNREACHABLE);
+      if (!result?.ok) setError(result?.error.message ?? unreachable("do that"));
     });
 
   const alternateKey = alternate && (
@@ -286,8 +285,8 @@ export function NoteView({
 
       {reading && (
         <p className={cn(helpClass, "flex items-start gap-2")}>
-          <Laptop aria-hidden className="mt-0.5 size-[18px] shrink-0" strokeWidth={2.2} />
-          You can close the app. Your laptop keeps reading, and anything unclear will wait in Needs you.
+          {local ? <Laptop aria-hidden className="mt-0.5 size-[18px] shrink-0" strokeWidth={2.2} /> : <Cloud aria-hidden className="mt-0.5 size-[18px] shrink-0" strokeWidth={2.2} />}
+          You can close the app. {local ? "Your laptop" : "TuitionSetu"} keeps reading, and anything unclear will wait in Needs you.
         </p>
       )}
       {note.status === "processed" && rows.some((r) => r.state === "waiting") && (

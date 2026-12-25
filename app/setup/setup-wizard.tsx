@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Info, KeyRound, Plus, ShieldCheck, X } from "lucide-react";
 import { RadioGroup, Switch } from "radix-ui";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { AppMark } from "@/components/ts/app-mark";
 import { Banner } from "@/components/ts/banner";
 import { ErrorSummary } from "@/components/ts/error-summary";
@@ -10,6 +10,7 @@ import { FieldError, helpClass, inputClass, labelClass } from "@/components/ts/f
 import { Key } from "@/components/ts/key";
 import { EMPTY_PIN_SETTER, PinSetter, pinSetterResult, type PinSetterValue } from "@/components/ts/pin-setter";
 import { SetupAside, SetupColumns, SetupFrame, setupCard } from "@/components/ts/setup-frame";
+import { unreachable } from "@/lib/client/unreachable";
 import { FEE_LINE, greeting, signOff } from "@/lib/pipeline/assemble";
 import type { Language, Tone } from "@/lib/schemas/common";
 import type { SetupProfile } from "@/lib/schemas/settings";
@@ -62,7 +63,7 @@ const DAYS = [
   { n: 0, name: "Sunday" },
 ];
 
-const START: SetupProfile = {
+export const START: SetupProfile = {
   displayName: "",
   signature: "",
   subjects: [],
@@ -107,7 +108,30 @@ function Welcome({ cloud, onStart }: { cloud: string | null; onStart: () => void
   );
 }
 
-function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; onChange: (p: SetupProfile) => void; onContinue: () => void }) {
+/** Hosted onboarding uses it too, with `children` for what only a workspace there needs (H5). */
+export function AboutYou({
+  profile,
+  onChange,
+  onContinue,
+  step = 1,
+  steps,
+  title = "About you",
+  action = "Continue to PIN",
+  pending,
+  error,
+  children,
+}: {
+  profile: SetupProfile;
+  onChange: (p: SetupProfile) => void;
+  onContinue: () => void;
+  step?: number;
+  steps?: string[];
+  title?: string;
+  action?: string;
+  pending?: boolean;
+  error?: string | null;
+  children?: ReactNode;
+}) {
   const [tried, setTried] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newSubject, setNewSubject] = useState("");
@@ -146,12 +170,12 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
   );
 
   return (
-    <SetupFrame step={1}>
+    <SetupFrame step={step} steps={steps}>
       <SetupColumns>
         <form aria-labelledby="about-title" noValidate onSubmit={submit} className={cn(setupCard, "gap-7")}>
           <div className="flex flex-col gap-2">
             <h1 id="about-title" className="font-display text-[clamp(32px,4vw,40px)] leading-[1.1] font-bold tracking-[-1px] text-ink-strong">
-              About you
+              {title}
             </h1>
             <p className="max-w-[620px] text-[17px] leading-normal text-muted-foreground">
               This sets how your updates sound. You can change any of it later in Settings.
@@ -163,6 +187,8 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
               Everything else you chose is kept. Fill in the highlighted {errors > 1 ? "fields" : "field"}, then press Continue.
             </ErrorSummary>
           )}
+
+          {children}
 
           <div className="flex flex-wrap gap-5">
             <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2">
@@ -361,9 +387,10 @@ function AboutYou({ profile, onChange, onContinue }: { profile: SetupProfile; on
             </div>
           </div>
 
+          {error && <Banner variant="flag">{error}</Banner>}
           <div className="flex flex-wrap justify-end gap-3 pt-1">
-            <Key type="submit" size="big" className="h-[52px] px-7">
-              Continue to PIN
+            <Key type="submit" size="big" disabled={pending} className="h-[52px] px-7">
+              {action}
             </Key>
           </div>
         </form>
@@ -409,7 +436,7 @@ function SetAPin({ profile, value, onChange, onBack }: { profile: SetupProfile; 
         const result = await completeSetup(profile, secret);
         if (!result.ok) setError(result.error.message);
       } catch {
-        setError("TuitionSetu couldn't save that. Check that it's still running on the laptop, then try again.");
+        setError(unreachable("save that"));
       }
     });
   };

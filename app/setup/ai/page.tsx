@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { SetupFrame } from "@/components/ts/setup-frame";
 import { configuredModel, qualityDraftModel } from "@/lib/ai";
 import { getHealth } from "@/lib/ai/health";
 import { requirePageMember } from "@/lib/auth/require-member";
 import { getWorkspace } from "@/lib/db/queries/workspaces";
+import { env } from "@/lib/env";
 import { hostPlatform } from "@/lib/util/platform";
 import { AiCheck } from "./ai-check";
 
@@ -11,6 +14,8 @@ export const metadata: Metadata = { title: "Check the AI engine · TuitionSetu" 
 
 /** B4 (D1, D1-ModelMissing). Always a fresh check: the tutor may have just downloaded a model. */
 export default async function AiCheckPage() {
+  await connection();
+  if (env.APP_MODE === "hosted") notFound();
   const ctx = await requirePageMember("owner");
   const workspace = await getWorkspace(ctx);
   const aiConfig = workspace?.aiConfigJson ?? {};

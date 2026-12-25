@@ -142,7 +142,7 @@ Both with extract prompt v2, on a 16 GB Mac. Every run is in [evals/results](./e
 
 ## Status
 
-Built for DEV's Hacktoberfest 2026 Open-Source AI Challenge (Week 2, "Side Hustle"). This is the local version's MVP: setup, students, typed notes, Needs you, drafting with the guard, the weekly review and WhatsApp sending. Not built yet: photos of the register, a settings page, the hosted version and Windows scripts. The Bengali and Hindi message templates still need a native speaker's review.
+Built for DEV's Hacktoberfest 2026 Open-Source AI Challenge (Week 2, "Side Hustle"). This is the local version's MVP: setup, students, typed notes, Needs you, drafting with the guard, the weekly review and WhatsApp sending. Not built yet: photos of the register, a settings page and Windows scripts. The hosted version is being built: `APP_MODE=hosted` already has email sign-in and an online database, but it isn't ready to go online. The Bengali and Hindi message templates still need a native speaker's review.
 
 The latest QA pass is in [docs/qa-2026-10-17.md](./docs/qa-2026-10-17.md).
 

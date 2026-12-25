@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { AppShell } from "@/components/ts/app-shell";
 import { requirePageMember } from "@/lib/auth/require-member";
 import { cloudName } from "@/lib/ai";
+import { env } from "@/lib/env";
 import { isLoopbackHost, lanAddress } from "@/lib/util/lan";
 import { loadShell } from "../shell";
 import { PhoneGuide, type PhoneStatus } from "./guide";
@@ -21,6 +24,8 @@ async function answersOnWifi(url: string): Promise<boolean> {
 
 /** How to open TuitionSetu on a phone over the same Wi-Fi (IMPL D-42; SPEC §9.4 without pairing). */
 export default async function PhonePage() {
+  await connection();
+  if (env.APP_MODE === "hosted") notFound();
   const ctx = await requirePageMember();
   const { shell } = await loadShell(ctx);
   const h = await headers();

@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 import { loadNeedsYou } from "@/lib/pipeline/needs-you";
 import { cycleRangeFor, formatRange, hourIn, todayIn } from "@/lib/util/dates";
 import { cn } from "@/lib/utils";
-import { logout } from "./login/actions";
+import { logout, logoutEverywhere } from "./login/actions";
 import { CountChip, ItemRows } from "./needs-you/inbox";
 import { loadShell } from "./shell";
 import { loadRoster } from "./students/data";
@@ -54,7 +54,7 @@ export default async function Home() {
             {health.cloud ? `Can't use ${health.cloud} right now` : "AI engine is off"} — your notes are still saved. They&apos;re read as soon as it&apos;s back.
           </Banner>
         )}
-        {!health.loopback && <Banner variant="danger">{health.cloud ? `${health.cloud} reads your notes` : "AI runs outside this device"} — student data leaves this laptop.</Banner>}
+        {!health.loopback && !hosted && <Banner variant="danger">{health.cloud ? `${health.cloud} reads your notes` : "AI runs outside this device"} — student data leaves this laptop.</Banner>}
 
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
@@ -64,9 +64,11 @@ export default async function Home() {
           </div>
           {/* Phones have no top bar, so the phone guide and the theme sit here. */}
           <div className="-mr-2 flex shrink-0 lg:hidden">
-            <Link href="/phone" aria-label="Use it on your phone" className="flex size-12 items-center justify-center rounded-md text-ink-strong hover:bg-field">
-              <Smartphone aria-hidden className="size-6" strokeWidth={2.4} />
-            </Link>
+            {!hosted && (
+              <Link href="/phone" aria-label="Use it on your phone" className="flex size-12 items-center justify-center rounded-md text-ink-strong hover:bg-field">
+                <Smartphone aria-hidden className="size-6" strokeWidth={2.4} />
+              </Link>
+            )}
             <ThemeToggle className="size-12" />
           </div>
         </header>
@@ -162,10 +164,15 @@ export default async function Home() {
         </div>
 
         {/* Settings (M11) takes over signing out; until then it lives here. */}
-        <form action={logout} className="flex justify-center pt-4 pb-2">
+        <form action={logout} className="flex flex-wrap justify-center gap-x-6 pt-4 pb-2">
           <Key type="submit" variant="text">
             Sign out
           </Key>
+          {hosted && (
+            <Key type="submit" variant="text" formAction={logoutEverywhere}>
+              Sign out on all devices
+            </Key>
+          )}
         </form>
       </div>
     </AppShell>

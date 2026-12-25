@@ -13,6 +13,7 @@ import { Modal, ModalClose, modalIcon } from "@/components/ts/modal";
 import { StatusChip } from "@/components/ts/status-chip";
 import { Toast, type ToastMessage } from "@/components/ts/toast";
 import type { Role } from "@/lib/auth/types";
+import { unreachable } from "@/lib/client/unreachable";
 import type { WeekStatus } from "@/lib/pipeline/week-status";
 import { LANGUAGE_LABEL, type Language } from "@/lib/schemas/common";
 import { cn } from "@/lib/utils";
@@ -37,8 +38,6 @@ export type ProfileData = {
 
 export type ProfileUpdate = { cycleId: string; label: string; open: boolean; status: WeekStatus; language: Language; body: string };
 export type ProfileScore = { id: string; date: string; label: string; score: string };
-
-const UNREACHABLE = "TuitionSetu couldn't do that. Check that it's still running on the laptop, then try again.";
 
 const initials = (name: string) =>
   name
@@ -94,7 +93,7 @@ export function Profile({
     startTransition(async () => {
       setError(null);
       const result = await action().catch(() => null);
-      if (!result?.ok) return setError(result?.error?.message ?? UNREACHABLE);
+      if (!result?.ok) return setError(result?.error?.message ?? unreachable("do that"));
       after();
     });
 

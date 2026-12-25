@@ -9,6 +9,7 @@ import { inputClass } from "@/components/ts/field";
 import { Key, KeyLink } from "@/components/ts/key";
 import { StatusChip } from "@/components/ts/status-chip";
 import { Toast, type ToastMessage } from "@/components/ts/toast";
+import { unreachable } from "@/lib/client/unreachable";
 import { LANGUAGE_LABEL } from "@/lib/schemas/common";
 import { normalizeName } from "@/lib/util/text";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,7 @@ export function Roster({
     startTransition(async () => {
       setError(null);
       const result = await restoreStudent(row.id).catch(() => null);
-      if (!result?.ok) return setError(result?.error.message ?? "TuitionSetu couldn't restore that. Check that it's still running on the laptop, then try again.");
+      if (!result?.ok) return setError(result?.error.message ?? unreachable("restore that"));
       setToast({ text: `${row.fullName} restored`, undo: () => void archiveStudent(row.id) });
     });
 

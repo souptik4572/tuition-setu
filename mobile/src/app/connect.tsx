@@ -8,6 +8,7 @@ import { Key } from "~/components/key";
 import { Screen, TaskBar } from "~/components/screen";
 import { T } from "~/components/text";
 import { useWords } from "~/i18n";
+import { setToken } from "~/lib/api";
 import { getPref, setPref } from "~/lib/prefs";
 import { serverUrl } from "~/lib/server-url";
 
@@ -15,7 +16,7 @@ export default function Connect() {
   const w = useWords();
   const router = useRouter();
   const before = getPref("server");
-  const [typed, setTyped] = useState(before.replace(/^http:\/\//, ""));
+  const [typed, setTyped] = useState(before.replace(/^https?:\/\//, ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +30,9 @@ export default function Connect() {
       const response = await fetch(`${url}/api/mobile/hello`, { method: "POST", headers: { "content-type": "application/json" }, body: "[]", credentials: "omit", signal: AbortSignal.timeout?.(10_000) });
       const hello = (await response.json()) as Hello;
       if (!response.ok || typeof hello.setUp !== "boolean") throw new Error("not TuitionSetu");
+      // A laptop keeps its session when the Wi-Fi gives it a new address. A hosted one belongs to one address only.
+      if ((hello.hosted || getPref("hosted")) && url !== before) await setToken(null);
+      setPref("hosted", hello.hosted === true);
       setPref("server", url);
       router.replace(hello.setUp ? "/" : "/setup");
     } catch {

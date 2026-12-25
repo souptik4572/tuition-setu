@@ -13,9 +13,9 @@ export const metadata: Metadata = { title: "Reset your PIN · TuitionSetu" };
 
 /** L1 (D-19: commands for the laptop's OS). Public: someone locked out needs it most. */
 export default async function ForgotPage() {
-  if (env.APP_MODE === "hosted") notFound();
   // better-sqlite3 answers synchronously, so without this Next would render the page once, at build time.
   await connection();
+  if (env.APP_MODE === "hosted") notFound();
   const owner = await getLocalOwner();
   const noun = owner?.pinKind === "passphrase" ? "passphrase" : "PIN";
 

@@ -10,18 +10,23 @@ import type { StudentFacts } from "@/lib/schemas/facts";
 import type { GuardIssue, GuardResult } from "@/lib/schemas/guard";
 import type { NoteInput } from "@/lib/schemas/note";
 import type { Secret } from "@/lib/schemas/secret";
-import type { SetupProfile } from "@/lib/schemas/settings";
+import type { NewWorkspace, SetupProfile } from "@/lib/schemas/settings";
 import type { StudentInput } from "@/lib/schemas/student";
 import type { TranscriptionResult } from "@/lib/schemas/transcription";
 
-export type { ActionResult, ExtractedEntry, GuardIssue, GuardResult, Language, NoteInput, Role, Secret, SetupProfile, StudentFacts, StudentInput, Tone, TranscriptionResult, WeekStatus };
+export type { ActionResult, ExtractedEntry, GuardIssue, GuardResult, Language, NewWorkspace, NoteInput, Role, Secret, SetupProfile, StudentFacts, StudentInput, Tone, TranscriptionResult, WeekStatus };
 
 /** `cloud` names the AI company that reads the notes, "OpenAI" or "Anthropic"; null when the AI is the tutor's own. */
-export type Hello = { cloud: string | null; setUp: boolean; firstName: string | null; kind: "pin" | "passphrase"; lockedForMs: number };
+export type Hello = { hosted: boolean; cloud: string | null; setUp: boolean; firstName: string | null; kind: "pin" | "passphrase"; lockedForMs: number };
 export type LoginFailure = { ok: false; triesLeft: number } | { ok: false; lockedForMs: number };
+
+/** Hosted: `token` lasts an hour, and `refreshToken` gets the next pair once. */
+export type PhoneSession = { token: string; refreshToken: string };
 
 export type Me = {
   role: Role;
+  /** The workspace's name; typing it confirms "Delete everything" in hosted mode. */
+  workspace: string;
   displayName: string;
   signature: string;
   ownerName: string | null;
@@ -172,8 +177,18 @@ export type MobileApi = {
   hello(): Promise<Hello>;
   login(secret: string): Promise<{ ok: true; token: string } | LoginFailure>;
   setup(profile: SetupProfile, secret: Secret): Promise<ActionResult<{ token: string }>>;
+  // Before signing in, hosted.
+  sendSignInEmail(email: string): Promise<ActionResult<{ verifier: string }>>;
+  signInWithCode(email: string, code: string): Promise<ActionResult<PhoneSession>>;
+  /** `code` came with the emailed link; `verifier` proves this phone asked for that email. */
+  signInWithLink(code: string, verifier: string): Promise<ActionResult<PhoneSession>>;
+  refreshSession(refreshToken: string): Promise<PhoneSession>;
+  // Signed in, but with no workspace yet.
+  createWorkspace(input: NewWorkspace): Promise<ActionResult<null>>;
 
   logout(): Promise<null>;
+  logoutEverywhere(): Promise<ActionResult<null>>;
+  loadSampleStudents(): Promise<ActionResult<null>>;
   me(): Promise<Me>;
   today(): Promise<Today>;
 
@@ -214,5 +229,6 @@ export type MobileApi = {
   updateProfile(profile: { displayName: string; signature: string }): Promise<ActionResult<null>>;
   aiCheck(test: boolean): Promise<AiCheck>;
   setQualityMode(on: boolean): Promise<ActionResult<null>>;
+  /** `secret` is the PIN; in hosted mode, the workspace's name. */
   deleteEverything(secret: string): Promise<ActionResult<{ deleted: true } | LoginFailure>>;
 };

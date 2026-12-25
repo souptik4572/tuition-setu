@@ -44,3 +44,11 @@ export const SetupProfile = z.object({
   includeFeeReminders: z.boolean(),
 });
 export type SetupProfile = z.infer<typeof SetupProfile>;
+
+/** Hosted onboarding (§19.4): the workspace, its owner, and that the privacy notice was accepted. */
+export const NewWorkspace = SetupProfile.extend({
+  name: WorkspaceSettings.shape.name,
+  timezone: WorkspaceSettings.shape.timezone,
+  privacyAccepted: z.literal(true),
+});
+export type NewWorkspace = z.infer<typeof NewWorkspace>;

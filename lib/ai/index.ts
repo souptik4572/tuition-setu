@@ -34,16 +34,17 @@ function cloud() {
   return null;
 }
 
-/** The AI company that reads the notes, "OpenAI" or "Anthropic". Null when it's Ollama or an endpoint of your own. */
-export const cloudName = (): string | null => cloud()?.name ?? null;
+/** The AI company that reads the notes, "OpenAI" or "Anthropic". Null when it's Ollama or an endpoint of your own. Hosted mode always names one (AI_PROVIDER_NAME). */
+export const cloudName = (): string | null => cloud()?.name ?? (env.APP_MODE === "hosted" ? env.AI_PROVIDER_NAME! : null);
 
 /** Why the AI company didn't answer, in words for the tutor. Null when the AI is local, or when it did answer and the reply was no use. */
 export function cloudProblem(code: string | null): string | null {
   const name = cloudName();
   if (!name) return null;
+  const notNow = env.APP_MODE === "hosted" && `TuitionSetu can't use ${name} right now. Try again in a few minutes.`;
   const problems: Partial<Record<AiErrorCode, string>> = {
-    provider_unreachable: `TuitionSetu can't use ${name} right now. Check the laptop's internet connection and the API key in .env.local.`,
-    model_missing: `${name} doesn't offer the model named in .env.local to this account.`,
+    provider_unreachable: notNow || `TuitionSetu can't use ${name} right now. Check the laptop's internet connection and the API key in .env.local.`,
+    model_missing: notNow || `${name} doesn't offer the model named in .env.local to this account.`,
     quota: `${name} is busy, or the account is out of credit. Try again in a minute.`,
     timeout: `${name} took too long to answer. Try again.`,
     provider_error: `${name} couldn't answer. Try again in a minute.`,

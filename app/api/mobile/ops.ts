@@ -1,4 +1,5 @@
 import "server-only";
+import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { loadReview } from "@/app/cycles/data";
 import { loadShell } from "@/app/shell";
@@ -7,8 +8,9 @@ import { cloudName, configuredModel, modelFor, qualityDraftModel } from "@/lib/a
 import { alternateModel, getHealth } from "@/lib/ai/health";
 import { createSession, endSession } from "@/lib/auth/local/session";
 import { clientIp, pauseLeft } from "@/lib/auth/local/rate-limit";
-import { bearerToken, requireMember } from "@/lib/auth/require-member";
-import type { Ctx } from "@/lib/auth/types";
+import { bearerToken, endHostedSession, phoneAuth } from "@/lib/auth/hosted";
+import { requireMember } from "@/lib/auth/require-member";
+import { AuthError, type ActionResult, type Ctx } from "@/lib/auth/types";
 import { listStudentAssessments } from "@/lib/db/queries/assessments";
 import { getCycle, getOpenCycle } from "@/lib/db/queries/cycles";
 import { listLiveDrafts, listStudentDrafts } from "@/lib/db/queries/drafts";
@@ -17,7 +19,8 @@ import { getLocalOwner, getOwnerName } from "@/lib/db/queries/members";
 import { getNote } from "@/lib/db/queries/notes";
 import { getStudent, historyWeeks, listStudents, studentsSharingPhone } from "@/lib/db/queries/students";
 import { getWorkspace } from "@/lib/db/queries/workspaces";
-import type { Me, MobileApi, Question, RosterStudent } from "@/lib/mobile/contract";
+import { env } from "@/lib/env";
+import type { Me, MobileApi, PhoneSession, Question, RosterStudent } from "@/lib/mobile/contract";
 import { loadNeedsYou, type NeedsYouItem } from "@/lib/pipeline/needs-you";
 import { weekStatus } from "@/lib/pipeline/week-status";
 import { checkSecret, setUp, type MemberIds } from "@/lib/service/auth";
@@ -26,15 +29,23 @@ import * as needsYou from "@/lib/service/needs-you";
 import * as notes from "@/lib/service/notes";
 import { transcribePhoto } from "@/lib/service/photo";
 import * as settings from "@/lib/service/settings";
+import * as signIn from "@/lib/service/sign-in";
 import * as students from "@/lib/service/students";
 import { addDays, todayIn } from "@/lib/util/dates";
 
 const newToken = async (member: MemberIds) => createSession(member, { label: "Phone app", userAgent: (await headers()).get("user-agent")?.slice(0, 300) ?? null });
 
+/** Where the emailed link ends on a phone: the app's own scheme (mobile/app.json, mobile/src/app/auth.tsx). It has to be in Supabase's Redirect URLs. */
+const PHONE_LINK = "tuitionsetu://auth";
+
+const phoneSession = (s: Session): PhoneSession => ({ token: s.access_token, refreshToken: s.refresh_token });
+const signedIn = (result: ActionResult<Session>): ActionResult<PhoneSession> => (result.ok ? { ok: true, data: phoneSession(result.data) } : result);
+
 async function loadMe(ctx: Ctx): Promise<Me> {
   const [{ workspace, member }, ownerName] = await Promise.all([loadShell(ctx), getOwnerName(ctx)]);
   return {
     role: ctx.role,
+    workspace: workspace.name,
     displayName: member?.displayName ?? "",
     signature: member?.signature ?? "",
     ownerName,
@@ -70,8 +81,9 @@ async function activeRoster(ctx: Ctx, timezone: string) {
 /** Everything the phone app can ask for, by name. Each one checks the member itself, as a Server Action would. */
 export const ops: MobileApi = {
   async hello() {
+    if (env.APP_MODE === "hosted") return { hosted: true, cloud: cloudName(), setUp: true, firstName: null, kind: "pin", lockedForMs: 0 };
     const owner = await getLocalOwner();
-    return { cloud: cloudName(), setUp: !!owner, firstName: owner?.displayName.trim().split(/\s+/)[0] ?? null, kind: owner?.pinKind ?? "pin", lockedForMs: pauseLeft(clientIp(await headers())) };
+    return { hosted: false, cloud: cloudName(), setUp: !!owner, firstName: owner?.displayName.trim().split(/\s+/)[0] ?? null, kind: owner?.pinKind ?? "pin", lockedForMs: pauseLeft(clientIp(await headers())) };
   },
   async login(secret) {
     const result = await checkSecret(secret);
@@ -84,8 +96,31 @@ export const ops: MobileApi = {
     if (!result.data) return { ok: false, error: { code: "conflict", message: "TuitionSetu is already set up on this laptop. Sign in instead." } };
     return { ok: true, data: { token: await newToken(result.data) } };
   },
+  async sendSignInEmail(email) {
+    const { auth, verifier } = phoneAuth();
+    const result = await signIn.sendSignInEmail(auth, email, PHONE_LINK);
+    return result.ok ? { ok: true, data: { verifier: verifier()! } } : result;
+  },
+  signInWithCode: async (email, code) => signedIn(await signIn.signInWithCode(phoneAuth().auth, email, code)),
+  signInWithLink: async (code, verifier) => signedIn(await signIn.signInWithLink(phoneAuth(String(verifier)).auth, code)),
+  async refreshSession(refreshToken) {
+    const { data, error } = await phoneAuth().auth.refreshSession({ refresh_token: String(refreshToken) });
+    if (error && isAuthRetryableFetchError(error)) throw error;
+    if (!data.session) throw new AuthError("unauthenticated");
+    return phoneSession(data.session);
+  },
+  createWorkspace: signIn.createWorkspace,
+  loadSampleStudents: signIn.loadSampleStudents,
 
+  async logoutEverywhere() {
+    await endHostedSession("global");
+    return { ok: true, data: null };
+  },
   async logout() {
+    if (env.APP_MODE === "hosted") {
+      await endHostedSession("local");
+      return null;
+    }
     const token = bearerToken(await headers());
     if (token) await endSession(token);
     return null;
